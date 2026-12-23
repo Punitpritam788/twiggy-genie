@@ -16,7 +16,7 @@ export type Event =
 export type Usage = { prompt_tokens: number; completion_tokens: number; llm_calls: number };
 type Message = OpenAI.Chat.ChatCompletionMessageParam;
 
-export const MODEL = () => process.env.LLM_MODEL ?? "gemini-flash-latest";
+export const MODEL = () => process.env.LLM_MODEL ?? "gemini-3.5-flash-lite";
 let llm: OpenAI | undefined;
 const client = () =>
   (llm ??= new OpenAI({
