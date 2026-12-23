@@ -48,6 +48,10 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 
 Restaurants open by their hours in IST. Most are closed between 23:00 and 10:00. For testing at night, start the server with `FAKE_NOW=2026-12-23T13:00:00+05:30`.
 
+## Try it in the browser
+
+`/try.html` is an MCP console: get a trial token, pick a tool and run it against `/mcp`. No LLM key is needed. In the Genie chat, visitors can enter their own API key. It is sent with their messages, used for that request and not stored by the server.
+
 ## Test and evaluate
 
 ```bash

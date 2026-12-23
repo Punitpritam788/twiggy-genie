@@ -11,11 +11,13 @@ process.env.FAKE_NOW = "2026-12-23T13:00:00+05:30";
 // A scripted LLM: each request pops the next reply, so tests can make the "model" misbehave.
 const script: { text?: string; tool?: [string, object] }[] = [];
 const seen: any[] = [];
+const keys: (string | undefined)[] = [];
 const fake = createServer((req, res) => {
   let body = "";
   req.on("data", (d) => (body += d));
   req.on("end", () => {
     seen.push(JSON.parse(body));
+    keys.push(req.headers.authorization);
     const next = script.shift() ?? { text: "ok" };
     const delta = next.tool
       ? { tool_calls: [{ index: 0, id: "c" + seen.length, type: "function", function: { name: next.tool[0], arguments: JSON.stringify(next.tool[1]) } }] }
@@ -180,4 +182,18 @@ test("Genie: an allergy said in chat blocks the dish even if the model ignores i
   script.push({ tool: ["add_to_cart", { dish_id: d.id }] }, { text: "done" });
   await chat(user, "I am allergic to soy", (e) => e.type === "tool_result" && results.push(e));
   assert.equal(results[0].ok, false);
+});
+
+test("a visitor's own API key is used for their chat only", async () => {
+  const { token } = await newUser();
+  const send = async (extra: Record<string, string>) => {
+    const r = await fetch(base + "/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...extra },
+      body: JSON.stringify({ message: "hello" }),
+    });
+    await r.text();
+    return keys.at(-1);
+  };
+  assert.equal(await send({ "X-LLM-Key": "visitor-key" }), "Bearer visitor-key");
+  assert.equal(await send({}), "Bearer test");
 });

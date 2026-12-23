@@ -139,10 +139,14 @@ r.post("/chat", limit("chat", 20, (req) => req.headers.authorization ?? ""), asy
   const { message } = z.object({ message: z.string().trim().min(1).max(1000) }).parse(req.body);
   const send = sse(res);
   try {
-    await chat(u(res), message, send);
-  } catch (e) {
-    console.error(e);
-    send({ type: "error", message: "Genie is unavailable right now. Please try again." });
+    await chat(u(res), message, send, req.get("x-llm-key")?.slice(0, 300));
+  } catch (e: any) {
+    // Log the message only: provider error objects can echo request details.
+    console.error("chat failed:", e.status ?? "", e.name);
+    const why = e.status === 429 ? "The model's usage limit is reached. Try later, or add your own API key."
+      : [400, 401, 403].includes(e.status) ? "The model rejected the request. Check your API key."
+      : "Genie is unavailable right now. Please try again.";
+    send({ type: "error", message: why });
   }
   res.end();
 });

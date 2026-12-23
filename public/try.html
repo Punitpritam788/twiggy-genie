@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the Twiggy MCP server</title>
+<style>
+  :root { color-scheme: light dark; --accent: #e8590c; --line: color-mix(in srgb, currentColor 22%, transparent); }
+  * { box-sizing: border-box; }
+  body { max-width: 48rem; margin: 0 auto; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { color: var(--accent); font-size: 1.6rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; }
+  button, input, select, textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .75rem; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  textarea, pre { width: 100%; font: .85rem/1.5 ui-monospace, monospace; }
+  pre { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; overflow: auto; max-height: 24rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
+  .error { color: #d6336c; }
+</style>
+</head>
+<body>
+<p><a href="/">Back to Genie</a></p>
+<h1>Try the MCP server</h1>
+<p>Call the real tools from your browser. You do not need an account or an AI API key. Restaurants follow their opening hours in India, so searches at night can come back empty.</p>
+
+<h2>Get a trial token</h2>
+<form id="who" class="row">
+  <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+  <label>Diet <select name="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+  <label>Allergy <select name="allergen"><option value="">None</option><option>peanut</option><option>dairy</option><option>gluten</option><option>soy</option><option>tree_nut</option><option>egg</option><option>shellfish</option></select></label>
+  <button class="primary">Get token</button>
+</form>
+
+<h2>Call a tool</h2>
+<div class="row">
+  <label>Tool <select id="tool" disabled></select></label>
+  <button class="primary" id="run" disabled>Run</button>
+</div>
+<p id="about"></p>
+<textarea id="args" rows="5" aria-label="Arguments as JSON" spellcheck="false"></textarea>
+<p class="error" id="error" role="alert"></p>
+<pre id="out" aria-live="polite">Get a token to start. Then run search_restaurants, add_to_cart, preview_order and place_order in turn.</pre>
+
+<h2>Use it from your own AI app</h2>
+<p>Add this to Cursor's <code>mcp.json</code>:</p>
+<pre id="config">Get a token first.</pre>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token, tools = [], seq = 0;
+// Filled in from earlier results, so each example is ready to run.
+const known = { restaurant_id: "R001", dish_id: "D0001", confirmation_id: "from preview_order", order_id: 1 };
+const examples = {
+  search_restaurants: () => ({ min_spice: 4, max_price: 300 }),
+  get_menu: () => ({ restaurant_id: known.restaurant_id }),
+  add_to_cart: () => ({ dish_id: known.dish_id, quantity: 1 }),
+  place_order: () => ({ confirmation_id: known.confirmation_id }),
+  track_order: () => ({}),
+  cancel_order: () => ({ order_id: known.order_id }),
+};
+const fill = () => {
+  const t = tools.find((t) => t.name === $("tool").value);
+  $("about").textContent = t?.description ?? "";
+  $("args").value = JSON.stringify(examples[t?.name]?.() ?? {}, null, 2);
+};
+
+async function post(url, body, headers = {}) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message ?? data.error?.message ?? `Request failed (${res.status})`);
+  return data;
+}
+async function mcp(method, params) {
+  const r = await post("/mcp", { jsonrpc: "2.0", id: ++seq, method, params }, { Authorization: "Bearer " + token, Accept: "application/json, text/event-stream" });
+  if (r.error) throw new Error(r.error.message);
+  return r.result;
+}
+const guard = (fn) => async (e) => {
+  e.preventDefault();
+  $("error").textContent = "";
+  try { await fn(e); } catch (err) { $("error").textContent = err.message; }
+};
+
+$("who").onsubmit = guard(async () => {
+  const f = new FormData($("who"));
+  ({ token } = await post("/api/eval/token", { city: f.get("city"), diet: f.get("diet"), allergens: f.get("allergen") ? [f.get("allergen")] : [], budget: 500 }));
+  ({ tools } = await mcp("tools/list", {}));
+  $("tool").replaceChildren(...tools.map((t) => new Option(t.name)));
+  $("tool").disabled = $("run").disabled = false;
+  fill();
+  $("out").textContent = `Token ready. ${tools.length} tools listed.`;
+  $("config").textContent = JSON.stringify({ mcpServers: { twiggy: { url: location.origin + "/mcp", headers: { Authorization: "Bearer " + token } } } }, null, 2);
+});
+$("tool").onchange = fill;
+$("run").onclick = guard(async () => {
+  $("run").disabled = true;
+  try {
+    const name = $("tool").value;
+    const r = await mcp("tools/call", { name, arguments: JSON.parse($("args").value || "{}") });
+    const s = r.structuredContent;
+    $("out").textContent = s ? JSON.stringify(s, null, 2) : r.content[0].text;
+    const first = s?.restaurants?.[0];
+    if (first) Object.assign(known, { restaurant_id: first.id, dish_id: first.dishes[0].id });
+    if (s?.confirmation_id) known.confirmation_id = s.confirmation_id;
+    if (s?.order_id) known.order_id = s.order_id;
+  } finally { $("run").disabled = false; }
+});
+</script>
+</body>
+</html>

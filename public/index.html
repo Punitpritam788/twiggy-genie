@@ -38,6 +38,8 @@
 <body>
 <header>
   <h1>Twiggy Genie</h1>
+  <input id="key" type="password" hidden autocomplete="off" aria-label="Your own LLM API key (optional)" placeholder="Your API key (optional)" title="Used for your chat only. Kept in this tab, not stored on the server.">
+  <a href="try.html">Try the MCP</a>
   <button id="token" hidden title="Use this token to connect an MCP client">Copy MCP token</button>
   <button id="reset" hidden>New chat</button>
   <button id="logout" hidden>Log out</button>
@@ -93,7 +95,10 @@ for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfi
 async function call(path, opts = {}) {
   const res = await fetch("/api" + path, {
     ...opts,
-    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+    headers: {
+      "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }),
+      ...(path === "/chat" && $("key").value.trim() && { "X-LLM-Key": $("key").value.trim() }),
+    },
   });
   if (res.status === 401 && token) { logout(); throw new Error("Please log in again."); }
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message ?? "Request failed");
@@ -114,12 +119,14 @@ async function readEvents(res, on) {
 
 function show() {
   $("auth").hidden = !!token;
-  for (const id of ["app", "token", "reset", "logout"]) $(id).hidden = !token;
+  for (const id of ["app", "token", "reset", "logout", "key"]) $(id).hidden = !token;
   if (token) { refreshCart(); call("/orders/latest").then((r) => r.json()).then((o) => track(o.order_id)).catch(() => {}); }
 }
 function logout() {
   token = null;
   tracking?.abort();
+  $("key").value = "";
+  try { sessionStorage.removeItem("key"); } catch {}
   try { localStorage.removeItem("token"); } catch {}
   $("log").replaceChildren();
   $("order").textContent = "No orders yet.";
@@ -151,6 +158,8 @@ $("auth").onsubmit = async (e) => {
   } catch (err) { $("autherr").textContent = err.message; }
 };
 $("logout").onclick = logout;
+try { $("key").value = sessionStorage.getItem("key") ?? ""; } catch {}
+$("key").onchange = () => { try { sessionStorage.setItem("key", $("key").value.trim()); } catch {} };
 $("token").onclick = async () => {
   try { await navigator.clipboard.writeText(token); $("token").textContent = "Copied"; }
   catch { prompt("Your MCP token", token); }

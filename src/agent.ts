@@ -18,12 +18,16 @@ type Message = OpenAI.Chat.ChatCompletionMessageParam;
 
 export const MODEL = () => process.env.LLM_MODEL ?? "gemini-3.5-flash-lite";
 let llm: OpenAI | undefined;
-const client = () =>
-  (llm ??= new OpenAI({
-    apiKey: process.env.LLM_API_KEY,
+const connectLlm = (apiKey: string | undefined, maxRetries: number) =>
+  new OpenAI({
+    apiKey,
+    // Fixed by the server: a visitor's key can never be sent to an address the visitor chooses.
     baseURL: process.env.LLM_BASE_URL ?? "https://generativelanguage.googleapis.com/v1beta/openai/",
-    maxRetries: 5,
-  }));
+    maxRetries,
+  });
+/** A visitor's own key is used for that request only and never stored. */
+const client = (ownKey?: string) =>
+  ownKey ? connectLlm(ownKey, 1) : (llm ??= connectLlm(process.env.LLM_API_KEY, 5));
 
 function systemPrompt(user: User, limits: ReturnType<typeof limitsFrom>, history: unknown) {
   const ist = now().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", hour: "numeric", minute: "2-digit" });
@@ -55,7 +59,7 @@ async function connect(user: User, limits: ReturnType<typeof limitsFrom>) {
 }
 
 /** One user turn. Calls `emit` as things happen and returns token usage. */
-export async function chat(user: User, input: string, emit: (e: Event) => void): Promise<Usage> {
+export async function chat(user: User, input: string, emit: (e: Event) => void, ownKey?: string): Promise<Usage> {
   const usage: Usage = { prompt_tokens: 0, completion_tokens: 0, llm_calls: 0 };
   await q("INSERT INTO chats (user_id) VALUES ($1) ON CONFLICT DO NOTHING", [user.id]);
   // Claim the pending preview atomically, so two parallel "yes" messages cannot both use it.
@@ -103,7 +107,7 @@ export async function chat(user: User, input: string, emit: (e: Event) => void):
     const system: Message = { role: "system", content: systemPrompt(user, limits, await pastOrders(user)) };
 
     for (let step = 0; step < 8; step++) {
-      const stream = await client().chat.completions.create({
+      const stream = await client(ownKey).chat.completions.create({
         model: MODEL(), messages: [system, ...history], tools, stream: true, stream_options: { include_usage: true },
       });
       usage.llm_calls++;
