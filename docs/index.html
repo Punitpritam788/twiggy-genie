@@ -9,74 +9,88 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { --steel: #e7ecee; --paper: #fff; --ink: #15232b; --soft: #4a5a63; --chili: #b80f2e; --leaf: #1b6644; --haldi: #f4b71d; --line: #c3ced3; }
+  /* Spacing on a 4px grid, two heading weights, one radius for controls. Audit method: unslop by @heydamir (CC BY 4.0). */
+  :root { --steel: #e7ecee; --paper: #fff; --ink: #15232b; --soft: #4a5a63; --chili: #b80f2e; --leaf: #1b6644; --haldi: #f4b71d; --line: #c3ced3; --radius: 8px; --display: "Bricolage Grotesque", system-ui, sans-serif; --ease: cubic-bezier(.22, 1, .36, 1); }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--steel); color: var(--ink); font: 1.0625rem/1.6 "IBM Plex Sans", system-ui, sans-serif; }
-  .wrap { width: min(68rem, 100% - 2rem); margin-inline: auto; }
-  h1, h2, h3 { font-family: "Bricolage Grotesque", system-ui, sans-serif; line-height: 1.08; margin: 0 0 1rem; text-wrap: balance; }
-  h1 { font-size: clamp(2.6rem, 6.5vw, 4.75rem); font-weight: 800; letter-spacing: -.025em; }
-  h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -.015em; }
-  h3 { font-size: 1.25rem; font-weight: 500; margin-bottom: .4rem; }
-  p { margin: 0 0 1rem; max-width: 62ch; }
-  a { color: inherit; text-underline-offset: .2em; }
+  body { margin: 0; background: var(--steel); color: var(--ink); font: 1rem/1.625 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .wrap { width: min(68rem, 100% - 48px); margin-inline: auto; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.12; margin: 0 0 16px; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.04; letter-spacing: -.03em; margin-bottom: 24px; }
+  h2 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); letter-spacing: -.02em; margin-bottom: 32px; }
+  h3 { font-size: 1.25rem; margin-bottom: 8px; }
+  p { margin: 0 0 16px; max-width: 62ch; }
+  a { color: inherit; text-underline-offset: 4px; }
   :focus-visible { outline: 3px solid var(--haldi); outline-offset: 3px; }
   code, pre, .ticket { font-family: "IBM Plex Mono", ui-monospace, monospace; }
   code { font-size: .9em; }
 
-  nav { display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1.25rem 0; align-items: center; }
-  nav strong { margin-right: auto; font: 800 1.25rem "Bricolage Grotesque", system-ui, sans-serif; }
+  nav { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 8px; padding: 24px 0; align-items: center; }
+  nav strong { margin-right: auto; font: 600 1.125rem var(--display); }
+  nav a { text-decoration: none; color: var(--soft); transition: color .15s var(--ease); }
+  nav a:hover { color: var(--ink); text-decoration: underline; }
 
-  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; padding: 2.5rem 0 5rem; }
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; align-items: center; padding: 64px 0 96px; }
   .hero > * { min-width: 0; }
-  .lead { font-size: 1.2rem; color: var(--soft); }
-  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
-  .btn { font: 600 1rem "IBM Plex Sans", system-ui, sans-serif; padding: .75rem 1.25rem; border: 2px solid var(--ink); border-radius: .375rem; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .lead { font-size: 1.1875rem; line-height: 1.6; color: var(--soft); max-width: 36rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; font: 600 1rem "IBM Plex Sans", system-ui, sans-serif; border: 1px solid var(--ink); border-radius: var(--radius); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color .15s var(--ease), transform .15s var(--ease); }
+  .btn:hover { background: rgb(21 35 43 / .08); }
+  .btn:active { transform: scale(.98); }
   .btn.solid { background: var(--ink); color: #fff; }
+  .btn.solid:hover { background: #263a46; }
 
   /* the kitchen order ticket */
-  .ticket { position: relative; background: var(--paper); padding: 1.75rem 1.5rem 2rem; font-size: .875rem; line-height: 1.55; filter: drop-shadow(0 1.25rem 1.5rem rgb(21 35 43 / .16)); }
+  .ticket { position: relative; background: var(--paper); padding: 24px 24px 32px; font-size: .875rem; line-height: 1.6; filter: drop-shadow(0 8px 24px rgb(21 35 43 / .12)); }
   .ticket::after { content: ""; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(-45deg, transparent 8px, var(--paper) 0) 0 0 / 16px 12px, linear-gradient(45deg, transparent 8px, var(--paper) 0) 0 0 / 16px 12px; }
   .ticket p { margin: 0; }
-  .ticket hr { border: 0; border-top: 2px dashed var(--line); margin: 1rem 0; }
-  .row { display: flex; justify-content: space-between; gap: 1rem; }
+  .ticket hr { border: 0; border-top: 1px dashed var(--line); margin: 16px 0; }
+  .row { display: flex; justify-content: space-between; gap: 16px; }
   .said { font-weight: 600; font-size: 1rem; }
   .blocked { color: var(--chili); }
-  .blocked s { text-decoration-thickness: 2px; }
-  .ticket .btn { width: 100%; margin-top: 1rem; font-family: inherit; background: var(--leaf); border-color: var(--leaf); color: #fff; }
-  .stamp { position: absolute; right: 1rem; bottom: 5.5rem; padding: .25rem .75rem; border: 4px solid var(--leaf); border-radius: .5rem; color: var(--leaf); background: rgb(255 255 255 / .9); font: 800 2rem "Bricolage Grotesque", system-ui, sans-serif; transform: rotate(-9deg); animation: stamp .25s ease-out; }
-  @keyframes stamp { from { transform: rotate(-9deg) scale(1.8); opacity: 0; } }
+  .ticket .btn { width: 100%; margin-top: 16px; font-family: inherit; background: var(--leaf); border-color: var(--leaf); color: #fff; }
+  .ticket .btn:hover { background: #14523a; }
+  .stamp { position: absolute; right: 16px; bottom: 88px; padding: 4px 12px; border: 3px solid var(--leaf); border-radius: var(--radius); color: var(--leaf); background: rgb(255 255 255 / .9); font: 600 1.75rem var(--display); transform: rotate(-9deg); animation: stamp .2s var(--ease); }
+  @keyframes stamp { from { transform: rotate(-9deg) scale(1.4); opacity: 0; } }
   [hidden] { display: none !important; }
 
-  section { padding: 4.5rem 0; }
+  section { padding: 96px 0; }
   .band { background: var(--ink); color: #fff; }
   .band p, .band td { color: #cfdae0; }
+  .band-head { display: grid; grid-template-columns: 1fr minmax(0, 13rem); gap: 32px; align-items: center; margin-bottom: 16px; }
+  .band { padding: 64px 0 96px; }
+  .band-head h2 { margin: 0; }
+  #gate { --hairline-plate: #15232b; --hairline-hi: #f4b71d; --hairline-edge: #9fb2bc; --hairline-mid: #5d737e; --hairline-lo: #2c404b; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; vertical-align: top; padding: 1rem 1.5rem 1rem 0; border-top: 1px solid rgb(255 255 255 / .2); }
-  th { width: 34%; font: 500 1.2rem/1.35 "Bricolage Grotesque", system-ui, sans-serif; }
+  th, td { text-align: left; vertical-align: baseline; padding: 16px 24px 16px 0; border-top: 1px solid rgb(255 255 255 / .16); }
+  th { width: 34%; font: 600 1.125rem/1.4 var(--display); }
 
-  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .ways > div { border-top: 6px solid var(--haldi); padding-top: 1.25rem; }
-  .core { margin-top: 2rem; background: var(--ink); color: #fff; text-align: center; padding: 1.25rem; border-radius: .375rem; }
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .ways > div { border-top: 4px solid var(--haldi); padding-top: 20px; }
+  .core { margin-top: 32px; background: var(--ink); color: #fff; text-align: center; padding: 20px 24px; border-radius: var(--radius); }
   .core p { margin: 0 auto; }
 
-  .tools { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 3rem; }
-  .tools li { break-inside: avoid; padding: .75rem 0; border-top: 1px solid var(--line); }
-  .tools code { display: block; font-weight: 600; }
+  .tools { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 48px; }
+  .tools li { break-inside: avoid; padding: 16px 0; border-top: 1px solid var(--line); }
+  .tools code { display: block; font-weight: 600; margin-bottom: 4px; }
 
-  figure { margin: 2rem 0 0; }
-  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .5rem; }
-  figcaption { font-size: .9rem; color: var(--soft); margin-top: .75rem; }
-  pre { background: var(--ink); color: #eaf1f4; padding: 1.25rem; border-radius: .375rem; overflow-x: auto; font-size: .875rem; }
-  footer { padding: 2rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
+  figure { margin: 48px 0 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+  figcaption { font-size: .875rem; color: var(--soft); margin-top: 12px; }
+  pre { background: var(--ink); color: #eaf1f4; padding: 24px; margin: 0 0 24px; border-radius: 12px; overflow-x: auto; font-size: .875rem; line-height: 1.75; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--soft); font-size: .875rem; }
 
   @media (max-width: 52rem) {
-    .hero, .ways { grid-template-columns: minmax(0, 1fr); }
+    .hero, .ways, .band-head { grid-template-columns: minmax(0, 1fr); }
+    .hero { gap: 48px; padding: 32px 0 64px; }
+    section { padding: 64px 0; }
+    #gate { max-width: 14rem; }
+    .band { padding: 48px 0 64px; }
     .tools { columns: 1; }
     th, td { display: block; width: auto; }
-    th { padding-bottom: 0; } td { border-top: 0; padding-top: .35rem; }
+    th { padding-bottom: 0; } td { border-top: 0; padding-top: 4px; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stamp { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stamp, .btn, nav a { animation: none; transition: none; } .btn:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -110,7 +124,7 @@
       <p class="row"><strong>Total, about 19 min</strong><strong>₹272</strong></p>
       <hr>
       <p id="status" role="status">Waiting for your yes. Nothing is ordered yet.</p>
-      <span class="stamp" id="stamp" hidden aria-hidden="true">PLACED</span>
+      <span class="stamp" id="stamp" hidden aria-hidden="true">Placed</span>
       <button class="btn" type="button" id="yes">Say yes</button>
     </div>
   </div>
@@ -119,7 +133,10 @@
 <main>
   <section class="band" id="safety">
     <div class="wrap">
-      <h2>What the code will not allow</h2>
+      <div class="band-head">
+        <h2>What the code will not allow</h2>
+        <div id="gate"></div>
+      </div>
       <table>
         <tbody>
           <tr><th scope="row">A dish with your allergen</th><td>Refused when added to the cart, and checked again at preview and order.</td></tr>
@@ -189,6 +206,14 @@ npm start               # http://localhost:3000</code></pre>
     $("status").textContent = placed ? "You said yes." : "Waiting for your yes. Nothing is ordered yet.";
     $("yes").textContent = placed ? "Reset example" : "Say yes";
   };
+</script>
+<script type="module">
+  import { slow } from "./vendor/hairline.js";
+  // Crates pass a gate, like orders pass the checks. It stays still for people who ask for reduced motion.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const gate = slow(document.getElementById("gate"), { play: !still.matches, theme: "dark", label: "Crates on a belt passing through a gate" });
+  if (still.matches) document.getElementById("gate").style.pointerEvents = "none";
+  still.addEventListener("change", () => { gate.update({ play: !still.matches }); document.getElementById("gate").style.pointerEvents = still.matches ? "none" : ""; });
 </script>
 </body>
 </html>
