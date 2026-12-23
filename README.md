@@ -51,7 +51,8 @@ Restaurants open by their hours in IST. Most are closed between 23:00 and 10:00.
 ## Test and evaluate
 
 ```bash
-createdb twiggy_test && npm test   # no LLM key needed; wipes twiggy_test
+docker compose exec db createdb -U postgres twiggy_test   # once
+npm test                           # no LLM key needed; wipes twiggy_test
 npm run eval                       # 40 intents on a real LLM, writes EVALS.md
 ```
 
