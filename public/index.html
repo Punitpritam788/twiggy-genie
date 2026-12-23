@@ -4,35 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; --accent: #e8590c; --line: color-mix(in srgb, currentColor 18%, transparent); }
+  /* Same world as the project page: steel counter, ink, paper tickets. Audit method: unslop by @heydamir (CC BY 4.0). */
+  :root { color-scheme: light dark; --bg: light-dark(#e7ecee, #10181d); --surface: light-dark(#fff, #17232a); --ink: light-dark(#15232b, #eaf1f4); --soft: light-dark(#4a5a63, #a9bac3); --line: light-dark(#c3ced3, #2c404b); --accent: #b8420c; --accent-text: light-dark(#b8420c, #ff8a4c); --bad: light-dark(#b80f2e, #ff7a8f); --ease: cubic-bezier(.22, 1, .36, 1); }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; height: 100dvh; }
-  header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 1.1rem; margin: 0 auto 0 0; color: var(--accent); }
-  button, input, select { font: inherit; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; color: inherit; }
-  button { cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  form.auth { width: 100%; max-width: 24rem; margin: 2rem auto; overflow-y: auto; padding: 0 1rem; display: grid; gap: .75rem; }
-  form.auth label, form.auth fieldset { display: grid; gap: .25rem; }
-  fieldset { border: 1px solid var(--line); border-radius: .5rem; }
-  fieldset label { display: flex !important; align-items: center; gap: .5rem; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  header h1 { font: 600 1.125rem/1.2 "Bricolage Grotesque", system-ui, sans-serif; margin: 0 auto 0 0; color: var(--accent-text); }
+  header a { color: var(--soft); text-decoration: none; padding: 0 8px; }
+  header a:hover { color: var(--ink); text-decoration: underline; }
+  h2 { font: 600 1.125rem/1.3 "Bricolage Grotesque", system-ui, sans-serif; margin: 0 0 8px; }
+  button, input, select { font: inherit; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
+  input[type=checkbox] { min-height: 0; }
+  button { cursor: pointer; transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease); }
+  button:hover { border-color: var(--soft); }
+  button:active { transform: scale(.98); }
+  :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  form.auth { width: min(100% - 32px, 24rem); margin: 48px auto; padding: 24px; display: grid; gap: 12px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  form.auth label, form.auth fieldset { display: grid; gap: 4px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; }
+  fieldset label { display: flex !important; align-items: center; gap: 8px; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; flex: 1; min-height: 0; }
   section { display: flex; flex-direction: column; min-height: 0; }
-  #log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
-  .msg { max-width: 85%; padding: .5rem .75rem; border-radius: .75rem; border: 1px solid var(--line); white-space: pre-wrap; }
-  .me { align-self: flex-end; background: var(--accent); border-color: var(--accent); color: #fff; }
-  details { font-size: .85rem; opacity: .8; }
-  details pre { overflow: auto; max-height: 14rem; margin: .25rem 0; }
-  #send { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--line); }
+  #log { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+  #log:empty { flex: 0; padding: 0; }
+  #empty { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; text-align: center; }
+  #empty > :first-child { margin-top: auto; } #empty > :last-child { margin-bottom: auto; }
+  #empty:has(+ #log:not(:empty)) { display: none; }
+  #empty p { color: var(--soft); margin: 0 0 16px; max-width: 28rem; }
+  #empty div.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 32rem; }
+  #gate { width: min(13rem, 60%); flex: none; margin-bottom: 16px; --hairline-plate: var(--bg); --hairline-hi: var(--accent-text); --hairline-edge: var(--soft); --hairline-mid: light-dark(#8a9ca5, #5d737e); --hairline-lo: var(--line); }
+  .msg { max-width: min(85%, 36rem); padding: 8px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; flex: none; }
+  .me { align-self: flex-end; background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  /* the preview is a kitchen ticket: the one thing to read before saying yes */
+  .ticket { align-self: flex-start; width: min(100%, 26rem); padding: 16px 16px 20px; border: 0; border-radius: 0; margin-bottom: 8px; font: .875rem/1.7 "IBM Plex Mono", ui-monospace, monospace; position: relative; }
+  .ticket::after { content: ""; position: absolute; inset: 100% 0 auto; height: 8px; background: linear-gradient(-45deg, transparent 5px, var(--surface) 0) 0 0 / 10px 8px, linear-gradient(45deg, transparent 5px, var(--surface) 0) 0 0 / 10px 8px; }
+  details { font-size: .875rem; color: var(--soft); flex: none; }
+  summary { cursor: pointer; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  details pre { overflow: auto; max-height: 14rem; margin: 8px 0; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  #send { display: flex; gap: 8px; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--line); }
   #text { flex: 1; min-width: 0; }
-  aside { border-left: 1px solid var(--line); padding: 1rem; overflow-y: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: .25rem 0; vertical-align: top; }
-  td:last-child { text-align: right; white-space: nowrap; }
-  .error { color: #d6336c; }
+  #mic { display: grid; place-items: center; width: 40px; padding: 0; }
+  #mic.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  aside { border-left: 1px solid var(--line); background: var(--surface); padding: 24px 16px; overflow-y: auto; }
+  aside > div { color: var(--soft); margin-bottom: 32px; }
+  aside strong { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; color: var(--ink); }
+  td { padding: 8px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+  tr:last-child td { font-weight: 600; border-bottom: 0; }
+  .error { color: var(--bad); }
   [hidden] { display: none !important; }
-  @media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } aside { border-left: 0; border-top: 1px solid var(--line); max-height: 30dvh; } }
+  @media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } aside { border-left: 0; border-top: 1px solid var(--line); max-height: 28dvh; padding: 12px 16px; } aside > div { margin-bottom: 12px; }
+    header { padding: 8px 12px; } header button, header input, header a { font-size: .875rem; min-height: 32px; padding: 4px 8px; } header h1 { flex: 1 0 100%; }
+    #gate { display: none; } #empty { padding: 12px; } aside h2 { font-size: 1rem; margin-bottom: 0; } }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -64,9 +92,19 @@
 
 <main id="app" hidden>
   <section>
+    <div id="empty">
+      <div id="gate"></div>
+      <h2>What would you like to eat?</h2>
+      <p>Say it in your own words. Nothing is ordered until you reply "yes" to a preview.</p>
+      <div class="examples">
+        <button type="button">Something spicy under ₹300, no peanuts</button>
+        <button type="button">A light Jain lunch</button>
+        <button type="button">Paneer biryani for two</button>
+      </div>
+    </div>
     <div id="log" aria-live="polite"></div>
     <form id="send">
-      <button type="button" id="mic" title="Speak your order" aria-label="Speak your order" hidden>🎤</button>
+      <button type="button" id="mic" title="Speak your order" aria-label="Speak your order" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <input id="text" aria-label="Message" placeholder="Something spicy under ₹300, no peanuts" autocomplete="off" maxlength="1000" required>
       <button class="primary">Send</button>
     </form>
@@ -175,13 +213,15 @@ async function refreshCart() {
   $("cart").replaceChildren(el("strong", c.restaurant.name), table, el("div", `About ${c.eta_minutes} min`));
 }
 
+const label = (s) => s[0] + s.slice(1).toLowerCase().replaceAll("_", " ");
+
 async function track(id) {
   tracking?.abort();
   tracking = new AbortController();
   let last;
   try {
     await readEvents(await call(`/orders/${id}/events`, { signal: tracking.signal }), (o) => {
-      $("order").textContent = `#${o.order_id} · ${o.restaurant} · ₹${o.total} · ${o.status.replaceAll("_", " ")}`;
+      $("order").textContent = `#${o.order_id} · ${o.restaurant} · ₹${o.total} · ${label(o.status)}`;
       if (last) add("msg", `Order #${o.order_id} is now ${o.status.replaceAll("_", " ").toLowerCase()}.`);
       last = o.status;
     });
@@ -214,7 +254,7 @@ $("send").onsubmit = async (e) => {
       } else if (ev.type === "tool_call") {
         bubble = null;
         trace = el("details");
-        trace.append(el("summary", `🔧 ${ev.name}…`), el("pre", JSON.stringify(ev.args, null, 2)));
+        trace.append(el("summary", `${ev.name}…`), el("pre", JSON.stringify(ev.args, null, 2)));
         $("log").append(trace);
         trace.scrollIntoView({ block: "end" });
       } else if (ev.type === "tool_result") {
@@ -223,7 +263,7 @@ $("send").onsubmit = async (e) => {
         if (!ev.ok) return;
         if (ev.name === "preview_order") {
           const p = ev.result;
-          add("msg", [`Preview from ${p.restaurant.name}`, ...p.items.map((i) => `${i.quantity} × ${i.name}: ₹${i.line_total}`),
+          add("msg ticket", [`Preview from ${p.restaurant.name}`, ...p.items.map((i) => `${i.quantity} × ${i.name}: ₹${i.line_total}`),
             `Total ₹${p.total}, about ${p.eta_minutes} min, to ${p.address}`, ...p.warnings, `Reply "yes" to order.`].join("\n"));
           bubble = null;
         }
@@ -237,6 +277,9 @@ $("send").onsubmit = async (e) => {
   speakNext = false;
 };
 
+for (const b of document.querySelectorAll("#empty button"))
+  b.onclick = () => { $("text").value = b.textContent; $("text").focus(); };
+
 // Voice: the browser's own speech recognition and speech output. Spoken input gets a spoken reply.
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 if (Recognition) {
@@ -245,12 +288,17 @@ if (Recognition) {
     const r = new Recognition();
     r.lang = "en-IN";
     r.onresult = (e) => { $("text").value = e.results[0][0].transcript; speakNext = true; $("send").requestSubmit(); };
-    r.onstart = () => ($("mic").textContent = "●");
-    r.onend = () => ($("mic").textContent = "🎤");
+    r.onstart = () => $("mic").classList.add("on");
+    r.onend = () => $("mic").classList.remove("on");
     r.start();
   };
 }
 show();
+</script>
+<script type="module">
+  import { slow } from "./vendor/hairline.js";
+  // Orders pass a gate, like the safety checks. Still for people who ask for reduced motion.
+  slow(document.getElementById("gate"), { play: !matchMedia("(prefers-reduced-motion: reduce)").matches, label: "Crates on a belt passing through a gate" });
 </script>
 </body>
 </html>
