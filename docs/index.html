@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<meta name="description" content="Order food from any AI assistant over MCP, with diet, allergy and confirmation rules enforced in code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --steel: #e7ecee; --paper: #fff; --ink: #15232b; --soft: #4a5a63; --chili: #b80f2e; --leaf: #1b6644; --haldi: #f4b71d; --line: #c3ced3; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--steel); color: var(--ink); font: 1.0625rem/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { width: min(68rem, 100% - 2rem); margin-inline: auto; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", system-ui, sans-serif; line-height: 1.08; margin: 0 0 1rem; text-wrap: balance; }
+  h1 { font-size: clamp(2.6rem, 6.5vw, 4.75rem); font-weight: 800; letter-spacing: -.025em; }
+  h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -.015em; }
+  h3 { font-size: 1.25rem; font-weight: 500; margin-bottom: .4rem; }
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  a { color: inherit; text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--haldi); outline-offset: 3px; }
+  code, pre, .ticket { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  code { font-size: .9em; }
+
+  nav { display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1.25rem 0; align-items: center; }
+  nav strong { margin-right: auto; font: 800 1.25rem "Bricolage Grotesque", system-ui, sans-serif; }
+
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; padding: 2.5rem 0 5rem; }
+  .hero > * { min-width: 0; }
+  .lead { font-size: 1.2rem; color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .btn { font: 600 1rem "IBM Plex Sans", system-ui, sans-serif; padding: .75rem 1.25rem; border: 2px solid var(--ink); border-radius: .375rem; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .btn.solid { background: var(--ink); color: #fff; }
+
+  /* the kitchen order ticket */
+  .ticket { position: relative; background: var(--paper); padding: 1.75rem 1.5rem 2rem; font-size: .875rem; line-height: 1.55; filter: drop-shadow(0 1.25rem 1.5rem rgb(21 35 43 / .16)); }
+  .ticket::after { content: ""; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(-45deg, transparent 8px, var(--paper) 0) 0 0 / 16px 12px, linear-gradient(45deg, transparent 8px, var(--paper) 0) 0 0 / 16px 12px; }
+  .ticket p { margin: 0; }
+  .ticket hr { border: 0; border-top: 2px dashed var(--line); margin: 1rem 0; }
+  .row { display: flex; justify-content: space-between; gap: 1rem; }
+  .said { font-weight: 600; font-size: 1rem; }
+  .blocked { color: var(--chili); }
+  .blocked s { text-decoration-thickness: 2px; }
+  .ticket .btn { width: 100%; margin-top: 1rem; font-family: inherit; background: var(--leaf); border-color: var(--leaf); color: #fff; }
+  .stamp { position: absolute; right: 1rem; bottom: 5.5rem; padding: .25rem .75rem; border: 4px solid var(--leaf); border-radius: .5rem; color: var(--leaf); background: rgb(255 255 255 / .9); font: 800 2rem "Bricolage Grotesque", system-ui, sans-serif; transform: rotate(-9deg); animation: stamp .25s ease-out; }
+  @keyframes stamp { from { transform: rotate(-9deg) scale(1.8); opacity: 0; } }
+  [hidden] { display: none !important; }
+
+  section { padding: 4.5rem 0; }
+  .band { background: var(--ink); color: #fff; }
+  .band p, .band td { color: #cfdae0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 1rem 1.5rem 1rem 0; border-top: 1px solid rgb(255 255 255 / .2); }
+  th { width: 34%; font: 500 1.2rem/1.35 "Bricolage Grotesque", system-ui, sans-serif; }
+
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .ways > div { border-top: 6px solid var(--haldi); padding-top: 1.25rem; }
+  .core { margin-top: 2rem; background: var(--ink); color: #fff; text-align: center; padding: 1.25rem; border-radius: .375rem; }
+  .core p { margin: 0 auto; }
+
+  .tools { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 3rem; }
+  .tools li { break-inside: avoid; padding: .75rem 0; border-top: 1px solid var(--line); }
+  .tools code { display: block; font-weight: 600; }
+
+  figure { margin: 2rem 0 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .5rem; }
+  figcaption { font-size: .9rem; color: var(--soft); margin-top: .75rem; }
+  pre { background: var(--ink); color: #eaf1f4; padding: 1.25rem; border-radius: .375rem; overflow-x: auto; font-size: .875rem; }
+  footer { padding: 2rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
+
+  @media (max-width: 52rem) {
+    .hero, .ways { grid-template-columns: minmax(0, 1fr); }
+    .tools { columns: 1; }
+    th, td { display: block; width: auto; }
+    th { padding-bottom: 0; } td { border-top: 0; padding-top: .35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stamp { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <nav aria-label="Main">
+    <strong>Twiggy Genie</strong>
+    <a href="#safety">Safety</a>
+    <a href="#tools">MCP tools</a>
+    <a href="#run">Run it</a>
+    <a href="https://github.com/Punitpritam788/twiggy-genie">GitHub</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1>Order dinner from any AI assistant</h1>
+      <p class="lead">A food ordering backend, an MCP server and a chat agent. Diet, allergy and confirmation rules are checked in code, so a confused or tricked model cannot skip them.</p>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Punitpritam788/twiggy-genie">View the code</a>
+        <a class="btn" href="#run">Run it yourself</a>
+      </div>
+    </div>
+
+    <div class="ticket" aria-label="Example order">
+      <p class="said">“Something spicy under ₹300, no peanuts. I'm vegetarian.”</p>
+      <hr>
+      <p class="blocked"><s>Vada Pav (Special) ₹114</s><br>Refused: contains peanut</p>
+      <hr>
+      <p>Sweet Corner 85</p>
+      <p class="row"><span>1 × Mysore Masala Dosa</span><span>₹272</span></p>
+      <p class="row"><strong>Total, about 19 min</strong><strong>₹272</strong></p>
+      <hr>
+      <p id="status" role="status">Waiting for your yes. Nothing is ordered yet.</p>
+      <span class="stamp" id="stamp" hidden aria-hidden="true">PLACED</span>
+      <button class="btn" type="button" id="yes">Say yes</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="safety">
+    <div class="wrap">
+      <h2>What the code will not allow</h2>
+      <table>
+        <tbody>
+          <tr><th scope="row">A dish with your allergen</th><td>Refused when added to the cart, and checked again at preview and order.</td></tr>
+          <tr><th scope="row">A dish that breaks your diet</th><td>Vegetarian, Jain and eggetarian rules apply to every cart.</td></tr>
+          <tr><th scope="row">An order without a preview</th><td>Placing needs a confirmation id that works once, expires in 5 minutes and matches the exact cart.</td></tr>
+          <tr><th scope="row">A large order on one request</th><td>Above ₹2,000 the first attempt is always refused. Genie asks you again.</td></tr>
+          <tr><th scope="row">Instructions hidden in restaurant text</th><td>Restaurant descriptions are never sent to the model.</td></tr>
+          <tr><th scope="row">A closed restaurant</th><td>Opening hours are checked in Indian Standard Time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Two ways in, one set of rules</h2>
+    <div class="ways">
+      <div>
+        <h3>Your own assistant</h3>
+        <p>Claude Desktop, Cursor or MCP Inspector connects to <code>/mcp</code> with a personal token. An outside assistant can preview and order by itself, so asking you first is up to that app.</p>
+      </div>
+      <div>
+        <h3>Genie, the web chat</h3>
+        <p>Streaming replies, a visible tool trace, a live cart and order tracking. The model has no tool for placing orders. Only your “yes” after a preview does it.</p>
+      </div>
+    </div>
+    <div class="core"><p>Both call the same tools, commerce logic and Postgres database.</p></div>
+    <figure>
+      <img src="screenshot.png" alt="Genie chat showing a spicy food request, the tool calls, an order preview, a yes reply and the placed order" width="1100" height="750" loading="lazy">
+      <figcaption>The running app. Replies here came from a scripted stand-in model used for testing.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="tools">
+    <h2>Eight MCP tools</h2>
+    <ul class="tools">
+      <li><code>search_restaurants</code>Open places with dishes you can eat.</li>
+      <li><code>get_menu</code>A full menu, with blocked dishes marked.</li>
+      <li><code>add_to_cart</code>Add, change or remove a dish.</li>
+      <li><code>view_cart</code>Items, total and delivery time.</li>
+      <li><code>preview_order</code>Price the cart and get a confirmation id.</li>
+      <li><code>place_order</code>Order what was previewed.</li>
+      <li><code>track_order</code>Follow it from placed to delivered.</li>
+      <li><code>cancel_order</code>Cancel before cooking starts.</li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="run">
+    <h2>Run it</h2>
+    <p>You need Node 22.18 or newer, Docker or your own Postgres, and a model with tool calling: a hosted API or a local one through Ollama.</p>
+<pre><code>git clone https://github.com/Punitpritam788/twiggy-genie
+cd twiggy-genie
+npm ci
+docker compose up -d db
+cp .env.example .env    # add your model settings
+npm start               # http://localhost:3000</code></pre>
+    <p>The <a href="https://github.com/Punitpritam788/twiggy-genie#readme">README</a> covers test tokens and client setup. The <a href="https://github.com/Punitpritam788/twiggy-genie/blob/main/ARCHITECTURE.md">architecture notes</a> explain the design and its limits.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">Built by Punit Pritam for the India AI Open. Twiggy is the fictional app in the competition brief.</div></footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  $("yes").onclick = () => {
+    const placed = $("stamp").hidden;
+    $("stamp").hidden = !placed;
+    $("status").textContent = placed ? "You said yes." : "Waiting for your yes. Nothing is ordered yet.";
+    $("yes").textContent = placed ? "Reset example" : "Say yes";
+  };
+</script>
+</body>
+</html>
