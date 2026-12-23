@@ -1,0 +1,20 @@
+# Render Blueprint: creates the web app and its database from this repo.
+databases:
+  - name: twiggy-db
+    plan: free
+
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: twiggy-db
+          property: connectionString
+      - key: LLM_API_KEY
+        sync: false # Render asks for it; it is never stored in the repo
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite

@@ -73,4 +73,6 @@ Streaming replies with a tool trace, live order tracking (SSE), past orders in G
 
 ## Deploy
 
-Any host that runs the `Dockerfile` (for example Render), with a hosted Postgres (for example Neon). Set `DATABASE_URL` and `LLM_API_KEY`.
+On Render: New, Blueprint, pick this repository, and paste your `LLM_API_KEY` when asked. `render.yaml` creates the app and the database. The free app sleeps when idle, so the first visit is slow, and Render's free database expires after 30 days.
+
+Any other host that runs the `Dockerfile` works too: set `DATABASE_URL` and `LLM_API_KEY`.
