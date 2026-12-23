@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  :root { color-scheme: light dark; --accent: #e8590c; --line: color-mix(in srgb, currentColor 18%, transparent); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 1.1rem; margin: 0 auto 0 0; color: var(--accent); }
+  button, input, select { font: inherit; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; color: inherit; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  form.auth { width: 100%; max-width: 24rem; margin: 2rem auto; overflow-y: auto; padding: 0 1rem; display: grid; gap: .75rem; }
+  form.auth label, form.auth fieldset { display: grid; gap: .25rem; }
+  fieldset { border: 1px solid var(--line); border-radius: .5rem; }
+  fieldset label { display: flex !important; align-items: center; gap: .5rem; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; flex: 1; min-height: 0; }
+  section { display: flex; flex-direction: column; min-height: 0; }
+  #log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+  .msg { max-width: 85%; padding: .5rem .75rem; border-radius: .75rem; border: 1px solid var(--line); white-space: pre-wrap; }
+  .me { align-self: flex-end; background: var(--accent); border-color: var(--accent); color: #fff; }
+  details { font-size: .85rem; opacity: .8; }
+  details pre { overflow: auto; max-height: 14rem; margin: .25rem 0; }
+  #send { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--line); }
+  #text { flex: 1; min-width: 0; }
+  aside { border-left: 1px solid var(--line); padding: 1rem; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: .25rem 0; vertical-align: top; }
+  td:last-child { text-align: right; white-space: nowrap; }
+  .error { color: #d6336c; }
+  [hidden] { display: none !important; }
+  @media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } aside { border-left: 0; border-top: 1px solid var(--line); max-height: 30dvh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Twiggy Genie</h1>
+  <button id="token" hidden title="Use this token to connect an MCP client">Copy MCP token</button>
+  <button id="reset" hidden>New chat</button>
+  <button id="logout" hidden>Log out</button>
+</header>
+
+<form class="auth" id="auth" hidden>
+  <label>Email <input name="email" type="email" required autocomplete="email"></label>
+  <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+  <fieldset id="signup" hidden disabled>
+    <legend>Your profile</legend>
+    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+    <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="veg">Veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+    <label>Address <input name="address" autocomplete="street-address" placeholder="Optional"></label>
+    <label>Usual budget (₹) <input name="budget" type="number" min="1" value="500"></label>
+    <span>Allergies</span>
+    <div id="allergens"></div>
+  </fieldset>
+  <button class="primary">Log in</button>
+  <button type="button" id="toggle">Create an account</button>
+  <p class="error" id="autherr" role="alert"></p>
+</form>
+
+<main id="app" hidden>
+  <section>
+    <div id="log" aria-live="polite"></div>
+    <form id="send">
+      <button type="button" id="mic" title="Speak your order" aria-label="Speak your order" hidden>🎤</button>
+      <input id="text" aria-label="Message" placeholder="Something spicy under ₹300, no peanuts" autocomplete="off" maxlength="1000" required>
+      <button class="primary">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h2>Cart</h2>
+    <div id="cart"></div>
+    <h2>Order</h2>
+    <div id="order">No orders yet.</div>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Every piece of server or model text goes through textContent, never innerHTML.
+const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
+let token = null, signingUp = false, tracking = null;
+try { token = localStorage.getItem("token"); } catch {}
+
+for (const a of ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"]) {
+  const l = el("label"), box = Object.assign(el("input"), { type: "checkbox", name: "allergens", value: a });
+  l.append(box, a.replace("_", " "));
+  $("allergens").append(l);
+}
+
+async function call(path, opts = {}) {
+  const res = await fetch("/api" + path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+  });
+  if (res.status === 401 && token) { logout(); throw new Error("Please log in again."); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message ?? "Request failed");
+  return res;
+}
+
+async function readEvents(res, on) {
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    const parts = (buf += value).split("\n\n");
+    buf = parts.pop();
+    for (const p of parts) on(JSON.parse(p.slice(6)));
+  }
+}
+
+function show() {
+  $("auth").hidden = !!token;
+  for (const id of ["app", "token", "reset", "logout"]) $(id).hidden = !token;
+  if (token) { refreshCart(); call("/orders/latest").then((r) => r.json()).then((o) => track(o.order_id)).catch(() => {}); }
+}
+function logout() {
+  token = null;
+  tracking?.abort();
+  try { localStorage.removeItem("token"); } catch {}
+  $("log").replaceChildren();
+  $("order").textContent = "No orders yet.";
+  show();
+}
+
+$("toggle").onclick = () => {
+  signingUp = !signingUp;
+  $("signup").hidden = !signingUp;
+  $("signup").disabled = !signingUp;
+  $("auth").querySelector(".primary").textContent = signingUp ? "Sign up" : "Log in";
+  $("toggle").textContent = signingUp ? "I have an account" : "Create an account";
+};
+$("auth").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), body = Object.fromEntries(f);
+  if (signingUp) {
+    body.budget = Number(body.budget);
+    body.allergens = f.getAll("allergens");
+    if (!body.address) delete body.address;
+  }
+  try {
+    const out = await (await call(signingUp ? "/signup" : "/login", { method: "POST", body: JSON.stringify(body) })).json();
+    token = out.token;
+    try { localStorage.setItem("token", token); } catch {}
+    $("autherr").textContent = "";
+    e.target.reset();
+    show();
+  } catch (err) { $("autherr").textContent = err.message; }
+};
+$("logout").onclick = logout;
+$("token").onclick = async () => {
+  try { await navigator.clipboard.writeText(token); $("token").textContent = "Copied"; }
+  catch { prompt("Your MCP token", token); }
+};
+$("reset").onclick = async () => { await call("/chat", { method: "DELETE" }); $("log").replaceChildren(); };
+
+async function refreshCart() {
+  const c = await (await call("/cart")).json();
+  if (!c.items.length) return void ($("cart").textContent = "Your cart is empty.");
+  const table = el("table");
+  for (const i of c.items) { const tr = el("tr"); tr.append(el("td", `${i.quantity} × ${i.name}`), el("td", "₹" + i.line_total)); table.append(tr); }
+  const tr = el("tr"); tr.append(el("td", "Total"), el("td", "₹" + c.total)); table.append(tr);
+  $("cart").replaceChildren(el("strong", c.restaurant.name), table, el("div", `About ${c.eta_minutes} min`));
+}
+
+async function track(id) {
+  tracking?.abort();
+  tracking = new AbortController();
+  let last;
+  try {
+    await readEvents(await call(`/orders/${id}/events`, { signal: tracking.signal }), (o) => {
+      $("order").textContent = `#${o.order_id} · ${o.restaurant} · ₹${o.total} · ${o.status.replaceAll("_", " ")}`;
+      if (last) add("msg", `Order #${o.order_id} is now ${o.status.replaceAll("_", " ").toLowerCase()}.`);
+      last = o.status;
+    });
+  } catch {}
+}
+
+function add(cls, text) {
+  const d = el("div", text, cls);
+  $("log").append(d);
+  d.scrollIntoView({ block: "end" });
+  return d;
+}
+
+let speakNext = false, busy = false;
+$("send").onsubmit = async (e) => {
+  e.preventDefault();
+  const message = $("text").value.trim();
+  if (!message || busy) return;
+  busy = true;
+  $("text").value = "";
+  add("msg me", message);
+  let bubble = null, spoken = "", trace = null;
+  try {
+    await readEvents(await call("/chat", { method: "POST", body: JSON.stringify({ message }) }), (ev) => {
+      if (ev.type === "text") {
+        bubble ??= add("msg");
+        bubble.textContent += ev.text;
+        spoken += ev.text;
+        bubble.scrollIntoView({ block: "end" });
+      } else if (ev.type === "tool_call") {
+        bubble = null;
+        trace = el("details");
+        trace.append(el("summary", `🔧 ${ev.name}…`), el("pre", JSON.stringify(ev.args, null, 2)));
+        $("log").append(trace);
+        trace.scrollIntoView({ block: "end" });
+      } else if (ev.type === "tool_result") {
+        trace.firstChild.textContent = `${ev.ok ? "✓" : "✗"} ${ev.name}${ev.ok ? "" : ": " + ev.result}`;
+        trace.append(el("pre", typeof ev.result === "string" ? ev.result : JSON.stringify(ev.result, null, 2)));
+        if (!ev.ok) return;
+        if (ev.name === "preview_order") {
+          const p = ev.result;
+          add("msg", [`Preview from ${p.restaurant.name}`, ...p.items.map((i) => `${i.quantity} × ${i.name}: ₹${i.line_total}`),
+            `Total ₹${p.total}, about ${p.eta_minutes} min, to ${p.address}`, ...p.warnings, `Reply "yes" to order.`].join("\n"));
+          bubble = null;
+        }
+        if (["add_to_cart", "place_order", "preview_order"].includes(ev.name)) refreshCart();
+        if (["place_order", "cancel_order"].includes(ev.name)) track(ev.result.order_id);
+      } else if (ev.type === "error") add("msg error", ev.message);
+    });
+  } catch (err) { add("msg error", err.message); }
+  busy = false;
+  if (speakNext && spoken) speechSynthesis.speak(new SpeechSynthesisUtterance(spoken));
+  speakNext = false;
+};
+
+// Voice: the browser's own speech recognition and speech output. Spoken input gets a spoken reply.
+const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+if (Recognition) {
+  $("mic").hidden = false;
+  $("mic").onclick = () => {
+    const r = new Recognition();
+    r.lang = "en-IN";
+    r.onresult = (e) => { $("text").value = e.results[0][0].transcript; speakNext = true; $("send").requestSubmit(); };
+    r.onstart = () => ($("mic").textContent = "●");
+    r.onend = () => ($("mic").textContent = "🎤");
+    r.start();
+  };
+}
+show();
+</script>
+</body>
+</html>

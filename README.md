@@ -1,0 +1,75 @@
+# Twiggy Genie
+
+Order food from any MCP-capable assistant, or from Twiggy's own chat. One Node app holds the Commerce API, the MCP server and the Genie web agent.
+
+Live: _add the URL after deploying_
+
+## Run it
+
+Needs Node 22.18 or newer, Postgres and an API key for any OpenAI-compatible LLM with tool calling.
+
+```bash
+npm ci
+docker compose up -d db      # or use your own Postgres
+cp .env.example .env         # set LLM_API_KEY
+npm start                    # http://localhost:3000, seeds the database on first start
+```
+
+## Get a test token
+
+```bash
+curl -X POST http://localhost:3000/api/eval/token -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+`diet`: `veg`, `jain`, `eggetarian`, `nonveg`. `allergens`: `dairy`, `gluten`, `soy`, `peanut`, `tree_nut`, `egg`, `shellfish`. In the web app, "Copy MCP token" gives your own account's token. Tokens last 30 days.
+
+## Connect an MCP client
+
+Endpoint: `<base URL>/mcp` (Streamable HTTP), header `Authorization: Bearer <token>`.
+
+MCP Inspector: `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and header.
+
+Cursor (`mcp.json`):
+
+```json
+{ "mcpServers": { "twiggy": { "url": "http://localhost:3000/mcp", "headers": { "Authorization": "Bearer TOKEN" } } } }
+```
+
+Claude Desktop, through the `mcp-remote` bridge (`claude_desktop_config.json`):
+
+```json
+{ "mcpServers": { "twiggy": { "command": "npx",
+  "args": ["mcp-remote", "http://localhost:3000/mcp", "--header", "Authorization:${AUTH}"],
+  "env": { "AUTH": "Bearer TOKEN" } } } }
+```
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+
+Restaurants open by their hours in IST. Most are closed between 23:00 and 10:00. For testing at night, start the server with `FAKE_NOW=2026-12-23T13:00:00+05:30`.
+
+## Test and evaluate
+
+```bash
+createdb twiggy_test && npm test   # no LLM key needed; wipes twiggy_test
+npm run eval                       # 40 intents on a real LLM, writes EVALS.md
+```
+
+How the eval scores an intent:
+
+- **Order intents:** a preview was shown, nothing was ordered before "yes", and "yes" placed the order (two above ₹2,000).
+- **Clarify intents:** the reply asks a question and nothing was added to the cart.
+- **No safe match:** the reply says so. This is a keyword check, so read the failures and a few passes by hand.
+- **Violations:** allergen, diet and total are checked against the raw dataset, not by the app's own rules.
+
+## Results
+
+Run `npm run eval` and paste the table from `EVALS.md` here.
+
+## Extras
+
+Streaming replies with a tool trace, live order tracking (SSE), past orders in Genie's context, voice input and output (Chrome or Edge), Hinglish.
+
+## Deploy
+
+Any host that runs the `Dockerfile` (for example Render), with a hosted Postgres (for example Neon). Set `DATABASE_URL` and `LLM_API_KEY`.
