@@ -2,7 +2,7 @@
 
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One Node app holds the Commerce API, the MCP server and the Genie web agent.
 
-Live: _add the URL after deploying_
+Live: https://twiggy-genie-63qo.onrender.com (MCP endpoint `https://twiggy-genie-63qo.onrender.com/mcp`, try the tools at [https://twiggy-genie-63qo.onrender.com/try.html](https://twiggy-genie-63qo.onrender.com/try.html)). The free host sleeps when idle, so the first visit can take a minute.
 
 ## Run it
 
