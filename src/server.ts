@@ -5,7 +5,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { z } from "zod";
 import { chat, resetChat } from "./agent.ts";
 import * as api from "./commerce.ts";
-import { init } from "./db.ts";
+import { init, isBadInput } from "./db.ts";
 import { buildMcpServer } from "./mcp.ts";
 import { ALLERGENS, DIETS } from "./rules.ts";
 
@@ -164,6 +164,7 @@ app.use((e: any, _req: Request, res: Response, _next: NextFunction) => {
   if (e instanceof z.ZodError) return void res.status(400).json({ error: "BAD_REQUEST", message: z.prettifyError(e) });
   if (e instanceof api.Err) return void res.status(e.status).json({ error: e.code, message: e.message });
   if (e.status && e.status < 500) return void res.status(e.status).json({ error: "BAD_REQUEST", message: "Could not read the request." });
+  if (isBadInput(e)) return void res.status(400).json({ error: "BAD_REQUEST", message: "Could not read the request." });
   console.error(e);
   res.status(500).json({ error: "INTERNAL", message: "Something went wrong." });
 });

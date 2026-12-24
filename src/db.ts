@@ -7,6 +7,12 @@ export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/twiggy",
 });
 
+// An idle connection the database closes (restart, scale to zero) must not take the app down; the pool opens a new one.
+pool.on("error", (e) => console.error("database connection lost:", e.message));
+
+/** Postgres class 22 errors mean the input could not be stored (NUL byte, number too large). */
+export const isBadInput = (e: unknown) => String((e as { code?: unknown })?.code).startsWith("22");
+
 export const q = async <T = any>(sql: string, args: unknown[] = [], c: pg.Pool | pg.PoolClient = pool): Promise<T[]> =>
   (await c.query(sql, args)).rows as T[];
 
@@ -18,7 +24,7 @@ export async function tx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
     await c.query("COMMIT");
     return out;
   } catch (e) {
-    await c.query("ROLLBACK");
+    await c.query("ROLLBACK").catch(() => {}); // keep the first error if the connection is gone
     throw e;
   } finally {
     c.release();

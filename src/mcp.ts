@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import * as api from "./commerce.ts";
+import { isBadInput } from "./db.ts";
 import type { Limits } from "./rules.ts";
 
 const item = z.object({ dish_id: z.string(), name: z.string(), quantity: z.number(), price: z.number(), line_total: z.number() });
@@ -26,8 +27,9 @@ export function buildMcpServer(user: api.User, limits: Limits = api.profileLimit
         const out = (await run(args)) as Record<string, unknown>;
         return { content: [{ type: "text" as const, text: JSON.stringify(out) }], structuredContent: out };
       } catch (e) {
-        if (!(e instanceof api.Err)) console.error(e);
-        const text = e instanceof api.Err ? `${e.code}: ${e.message}` : "INTERNAL: something went wrong";
+        const bad = isBadInput(e);
+        if (!(e instanceof api.Err) && !bad) console.error(e);
+        const text = e instanceof api.Err ? `${e.code}: ${e.message}` : bad ? "BAD_REQUEST: a value could not be read" : "INTERNAL: something went wrong";
         return { content: [{ type: "text" as const, text }], isError: true };
       }
     });

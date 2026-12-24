@@ -218,3 +218,20 @@ test("search can look up a restaurant by name, and finds nothing for one that is
   assert.deepEqual(found.map((r: any) => r.id), ["R007"]);
   assert.deepEqual((await call("search_restaurants", { restaurant: "Spice House 7" })).data.restaurants, []);
 });
+
+test("strange input is refused, not a server error", async () => {
+  const { token } = await newUser();
+  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  const huge = await fetch(base + "/api/orders/99999999999", { headers });
+  const nul = await fetch(base + "/api/cart/items", { method: "POST", headers, body: JSON.stringify({ dish_id: "D\u0000" }) });
+  assert.deepEqual([huge.status, nul.status], [400, 400]);
+  const call = await mcpFor(token);
+  assert.match((await call("track_order", { order_id: 99999999999 })).text, /^BAD_REQUEST/);
+});
+
+test("a dropped database connection does not crash the app", async () => {
+  await Promise.all([q("SELECT pg_sleep(0.05)"), q("SELECT pg_sleep(0.05)")]); // leaves idle connections
+  await q("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()");
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal((await q("SELECT 1 AS ok"))[0].ok, 1);
+});
