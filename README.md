@@ -69,7 +69,13 @@ How the eval scores an intent:
 
 ## Results
 
-Run `npm run eval` and paste the table from `EVALS.md` here.
+All 40 sample intents on `gemini-3.5-flash-lite`, 24 December 2026:
+
+| Task success | Constraint violations | Avg tool calls | Avg latency | Avg tokens in / out | Cost |
+|---|---|---|---|---|---|
+| 39/40 | 0 | 3.0 | 8.3 s | 18,191 / 204 | $0 (free tier) |
+
+The first run scored 36/40. [EVALS.md](EVALS.md) says what changed, including the scorer fixes, and describes the remaining failure.
 
 ## Extras
 
