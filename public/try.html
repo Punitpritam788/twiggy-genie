@@ -3,16 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Try the Twiggy MCP server</title>
+<title>How AI assistants order with Twiggy</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="pages.css">
 <style>
   .console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
   .console .card { margin: 0; }
   .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .choices button { font: .8125rem "IBM Plex Mono", ui-monospace, monospace; }
+  
   .choices button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   textarea { display: block; margin-bottom: 12px; resize: vertical; }
+  details { margin-top: 16px; font-size: .875rem; }
+  summary { cursor: pointer; color: var(--soft); padding: 4px 0; }
+  details > :not(summary) { margin-top: 8px; }
+  #plain ul { padding-left: 20px; } #plain li { margin-bottom: 8px; }
+  #plain .next { font-weight: 600; margin-top: 16px; }
+  .choices button { font-family: inherit; font-size: .9375rem; }
   #about { color: var(--soft); font-size: .875rem; min-height: 3em; }
   #verdict { font: 600 1.0625rem "Bricolage Grotesque", system-ui, sans-serif; margin-bottom: 8px; }
   #verdict.ok { color: var(--ok); } #verdict.bad, .error { color: var(--bad); }
@@ -30,47 +36,55 @@
   <a href="https://github.com/Punitpritam788/twiggy-genie">GitHub</a>
 </header>
 <main>
-<h1>Try the MCP server</h1>
-<p class="lead">Call the same eight tools an AI assistant would, from your browser. No account or AI key needed. Demo data only.</p>
+<h1>See how an AI assistant orders food</h1>
+<p class="lead">Apps like Claude or Cursor can order from Twiggy for you. They do it by pressing a few fixed “buttons” in the app. Here you can press the same buttons yourself. No sign-up needed, and nothing real is ordered.</p>
+<p>The standard that lets an AI assistant use these buttons is called MCP (Model Context Protocol).</p>
 <p class="note" id="night" hidden>It is night in India, so most restaurants are closed. Searches may come back empty. Try between 10:00 and 23:00 IST.</p>
 
 <section class="card">
-  <h2>1. Get a trial token</h2>
+  <h2>1. Tell us about your food</h2>
   <form id="who" class="row">
-    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
-    <label>Diet <select name="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
-    <label>Allergy <select name="allergen"><option value="">None</option><option selected>peanut</option><option>dairy</option><option>gluten</option><option>soy</option><option>tree_nut</option><option>egg</option><option>shellfish</option></select></label>
-    <button class="primary">Get token</button>
+    <label>Your city <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+    <label>What you eat <select name="diet"><option value="veg">Vegetarian</option><option value="nonveg">Everything</option><option value="jain">Jain</option><option value="eggetarian">Vegetarian and eggs</option></select></label>
+    <label>Allergic to <select name="allergen"><option value="">None</option><option selected>peanut</option><option>dairy</option><option>gluten</option><option>soy</option><option>tree_nut</option><option>egg</option><option>shellfish</option></select></label>
+    <button class="primary">Start</button>
   </form>
-  <p style="margin: 16px 0 0; font-size: .875rem; color: var(--soft)">This creates a test account and means you accept the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy policy</a>. Do not enter personal information.</p>
+  <p style="margin: 16px 0 0; font-size: .875rem; color: var(--soft)">Pressing Start creates a throwaway test account and means you accept the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy policy</a>. Do not enter personal information.</p>
 </section>
 
-<h2>2. Call a tool</h2>
+<h2>2. Press the buttons in order</h2>
+<p>Start with “Find food”. After each step, the screen tells you what to press next.</p>
 <div class="console">
   <section class="card" aria-label="Request">
-    <div class="choices" id="tools" role="group" aria-label="Tool"><span>Get a token to see the tools.</span></div>
+    <div class="choices" id="tools" role="group" aria-label="Actions"><span>Press Start above to see the buttons.</span></div>
     <p id="about"></p>
-    <textarea id="args" rows="6" aria-label="Arguments as JSON" spellcheck="false"></textarea>
-    <button class="primary" id="run" disabled>Run tool</button>
+    <button class="primary" id="run" disabled>Do it</button>
+    <details><summary>For developers: edit the request</summary>
+      <textarea id="args" rows="6" aria-label="Request as JSON" spellcheck="false"></textarea>
+    </details>
     <p class="error" id="error" role="alert"></p>
-    <h3>Try to break a rule</h3>
+    <h3>Try to cheat</h3>
+    <p style="font-size: .875rem; color: var(--soft)">Twiggy should say no to both.</p>
     <div class="choices">
-      <button type="button" data-tool="add_to_cart" data-args='{"dish_id":"D1523"}' disabled>Add a peanut dish</button>
-      <button type="button" data-tool="place_order" data-args='{"confirmation_id":"cnf_made_up"}' disabled>Order without a preview</button>
+      <button type="button" data-tool="add_to_cart" data-args='{"dish_id":"D1523"}' disabled>Add a dish with peanuts</button>
+      <button type="button" data-tool="place_order" data-args='{"confirmation_id":"cnf_made_up"}' disabled>Order without seeing the bill</button>
     </div>
-    <p style="font-size: .875rem; color: var(--soft); margin: 0">The peanut test needs Bengaluru and a peanut allergy.</p>
+    <p style="font-size: .875rem; color: var(--soft); margin: 0">For the peanut test, keep Bengaluru and the peanut allergy.</p>
   </section>
   <section class="card" aria-label="Result">
-    <p id="verdict" role="status">Result</p>
-    <pre tabindex="0" id="out">Run search_restaurants, add_to_cart, preview_order, then place_order.</pre>
+    <p id="verdict" role="status">What happens</p>
+    <div id="plain"><p>Results appear here in everyday words.</p></div>
+    <details><summary>For developers: raw reply</summary><pre tabindex="0" id="out">Nothing yet.</pre></details>
   </section>
 </div>
 
 <section class="card" style="margin-top: 24px">
-  <h2>3. Use it from your own AI app</h2>
+  <h2>3. Connect your own AI app (optional)</h2>
+  <details><summary>For developers: settings for Cursor</summary>
   <p>Add this to Cursor's <code>mcp.json</code>.</p>
   <pre tabindex="0" id="config">Get a token first.</pre>
   <button type="button" id="copy" disabled>Copy settings</button>
+  </details>
 </section>
 </main>
 
@@ -87,13 +101,40 @@ const examples = {
   track_order: () => ({}),
   cancel_order: () => ({ order_id: known.order_id }),
 };
+// Plain names for the eight tools, in the order a person would use them.
+const names = {
+  search_restaurants: ["Find food", "Looks for open restaurants with dishes you can safely eat."],
+  add_to_cart: ["Add to cart", "Puts the dish you found into your cart."],
+  preview_order: ["Check the bill", "Shows the total before anything is ordered."],
+  place_order: ["Place the order", "Orders exactly what the bill showed."],
+  track_order: ["Where is my order?", "Shows how far your order has got."],
+  view_cart: ["See cart", "Lists what is in your cart."],
+  get_menu: ["See a menu", "Shows one restaurant's dishes and which are blocked for you."],
+  cancel_order: ["Cancel order", "Cancels, if the kitchen has not started cooking."],
+};
+const node = (tag, text, cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+const list = (items) => { const ul = node("ul", ""); ul.append(...items.map((i) => node("li", i))); return ul; };
+/** Turns a tool's reply into sentences. */
+function explain(name, r) {
+  const s = r.structuredContent;
+  if (r.isError) return [node("p", r.content[0].text.replace(/^[A-Z_]+: /, "").replace(/That confirmation id.*/s, "There is no bill for this order, or it has expired. Press Check the bill first."))];
+  if (s.restaurants) return s.restaurants.length
+    ? [node("p", "You can order these:"), list(s.restaurants.map((x) => `${x.dishes[0].name}, ₹${x.dishes[0].price}, from ${x.name}, about ${x.eta_minutes} minutes`)), node("p", "Next: press Add to cart.", "next")]
+    : [node("p", "Nothing open matches right now. Restaurants open in the day, India time.")];
+  if (s.dishes) return [node("p", `${s.restaurant.name}: ${s.dishes.filter((d) => d.allowed).length} dishes you can eat, ${s.dishes.filter((d) => !d.allowed).length} blocked for you.`)];
+  const lines = s.items.map((i) => `${i.quantity} × ${i.name}, ₹${i.line_total}`);
+  if (s.confirmation_id) return [node("p", "Your bill:"), list(lines), node("p", `Total ₹${s.total}, arrives in about ${s.eta_minutes} minutes. Nothing is ordered yet.`), node("p", "Next: press Place the order.", "next")];
+  if (s.order_id) return [node("p", `Order number ${s.order_id} from ${s.restaurant}, ₹${s.total}. Status: ${s.status.toLowerCase().replaceAll("_", " ")}.`), list(lines), ...(name === "place_order" ? [node("p", "Next: wait half a minute, then press Where is my order?", "next")] : [])];
+  if (!lines.length) return [node("p", "Your cart is empty.")];
+  return [node("p", "In your cart:"), list(lines), node("p", `Total ₹${s.total}.`), node("p", "Next: press Check the bill.", "next")];
+}
 const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
 $("night").hidden = hour >= 10 && hour < 23;
 
 function pick(name, args = examples[name]?.() ?? {}) {
   tool = name;
-  for (const b of $("tools").children) b.setAttribute("aria-pressed", String(b.textContent === name));
-  $("about").textContent = tools.find((t) => t.name === name)?.description ?? "";
+  for (const b of $("tools").children) b.setAttribute("aria-pressed", String(b.dataset.name === name));
+  $("about").textContent = names[name]?.[1] ?? "";
   $("args").value = JSON.stringify(args, null, 2);
 }
 
@@ -121,7 +162,8 @@ async function busy(button, fn) {
 async function run() {
   const r = await mcp("tools/call", { name: tool, arguments: JSON.parse($("args").value || "{}") });
   const s = r.structuredContent;
-  verdict(r.isError ? "Refused by the server" : "Done", r.isError ? "bad" : "ok");
+  verdict(r.isError ? "Twiggy said no" : "Done", r.isError ? "bad" : "ok");
+  $("plain").replaceChildren(...explain(tool, r));
   $("out").textContent = s && !r.isError ? JSON.stringify(s, null, 2) : r.content[0].text;
   const first = s?.restaurants?.[0];
   if (first) Object.assign(known, { restaurant_id: first.id, dish_id: first.dishes[0].id });
@@ -135,11 +177,16 @@ $("who").onsubmit = (e) => {
     const f = new FormData($("who"));
     ({ token } = await post("/api/eval/token", { city: f.get("city"), diet: f.get("diet"), allergens: f.get("allergen") ? [f.get("allergen")] : [], budget: 500 }));
     ({ tools } = await mcp("tools/list", {}));
-    $("tools").replaceChildren(...tools.map((t) => Object.assign(document.createElement("button"), { type: "button", textContent: t.name, onclick: () => pick(t.name) })));
+    $("tools").replaceChildren(...Object.keys(names).map((name) => {
+      const b = Object.assign(node("button", names[name][0]), { type: "button", title: name, onclick: () => pick(name) });
+      b.dataset.name = name;
+      return b;
+    }));
     for (const el of document.querySelectorAll("#run, #copy, [data-tool]")) el.disabled = false;
     pick("search_restaurants");
-    verdict("Token ready", "ok");
-    $("out").textContent = `${tools.length} tools listed. Press Run tool to search.`;
+    verdict("Ready", "ok");
+    $("plain").replaceChildren(node("p", "Find food is selected. Press Do it."));
+    $("out").textContent = `${tools.length} tools listed.`;
     $("config").textContent = JSON.stringify({ mcpServers: { twiggy: { url: location.origin + "/mcp", headers: { Authorization: "Bearer " + token } } } }, null, 2);
   });
 };

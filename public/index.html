@@ -22,13 +22,18 @@
   button:active { transform: scale(.98); }
   :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  form.auth { width: min(100% - 32px, 24rem); margin: 48px auto; padding: 24px; display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  form.auth { align-self: start; min-width: 0; padding: 24px; display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
   form.auth label, form.auth fieldset { display: grid; gap: 4px; }
   fieldset { border: 1px solid var(--line); border-radius: 8px; }
   fieldset label { display: flex !important; align-items: center; gap: 8px; }
   fieldset label.consent { align-items: flex-start; margin-top: 8px; font-size: .875rem; } .consent input { margin-top: 4px; }
   a { color: inherit; text-underline-offset: 4px; } .legal { font-size: .8125rem; color: var(--soft); margin: 16px 0 0; }
-  .authwrap { flex: 1; min-height: 0; overflow-y: auto; }
+  .authwrap { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 26rem); justify-content: center; align-content: start; gap: 48px; padding: 48px 16px; }
+  .intro h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; letter-spacing: -.025em; margin-bottom: 16px; }
+  .intro ol { padding-left: 20px; } .intro li { margin-bottom: 12px; }
+  .intro p { color: var(--soft); }
+  form.auth h2 { font-size: 1.5rem; margin: 0; }
+  @media (max-width: 52rem) { .authwrap { grid-template-columns: minmax(0, 26rem); gap: 24px; padding: 24px 16px; } .intro ol, .intro ol + p { display: none; } .intro h2 { font-size: 1.75rem; } }
   main#app { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; flex: 1; min-height: 0; }
   section { display: flex; flex-direction: column; min-height: 0; }
   #log { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -70,23 +75,35 @@
 <header>
   <h1>Twiggy Genie</h1>
   <input id="key" type="password" hidden autocomplete="off" aria-label="Your own LLM API key (optional)" placeholder="Your API key (optional)" title="Used for your chat only. Kept in this tab, not stored on the server.">
-  <a href="try.html">Try the MCP</a>
-  <button id="token" hidden title="Use this token to connect an MCP client">Copy MCP token</button>
+  <a href="try.html">For other AI apps</a>
+  <button id="token" hidden title="Lets another AI app order as you. Keep it private.">Copy my access key</button>
   <button id="reset" hidden>New chat</button>
   <button id="logout" hidden>Log out</button>
 </header>
 
 <main class="authwrap" id="authwrap">
-<form class="auth" id="auth" hidden>
+<div class="intro">
+  <h2>Order food just by asking</h2>
+  <p>Genie is a food ordering helper. Type or say what you want, in English or Hinglish.</p>
+  <ol>
+    <li><strong>Ask.</strong> “Something spicy under ₹300, no peanuts.”</li>
+    <li><strong>Check.</strong> Genie shows the dish, the price and the delivery time.</li>
+    <li><strong>Say yes.</strong> Nothing is ordered until you do.</li>
+  </ol>
+  <p>Food with your allergy, or outside your diet, is blocked. This is a demo with made-up restaurants, so no real food or money is involved.</p>
+  <p><a href="try.html">See how other AI assistants use it</a></p>
+</div>
+<form class="auth" id="auth" hidden aria-labelledby="authtitle">
+  <h2 id="authtitle">Log in</h2>
   <label>Email <input name="email" type="email" required autocomplete="email"></label>
-  <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+  <label>Password (at least 8 characters) <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
   <fieldset id="signup" hidden disabled>
-    <legend>Your profile</legend>
-    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
-    <label>Diet <select name="diet"><option value="nonveg">Non-veg</option><option value="veg">Veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
-    <label>Address <input name="address" autocomplete="street-address" placeholder="Optional"></label>
-    <label>Usual budget (₹) <input name="budget" type="number" min="1" value="500"></label>
-    <span>Allergies</span>
+    <legend>About your food</legend>
+    <label>Your city <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+    <label>What you eat <select name="diet"><option value="nonveg">Everything, including meat</option><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Vegetarian and eggs</option></select></label>
+    <label>Address (you can leave this empty) <input name="address" autocomplete="street-address"></label>
+    <label>What you usually spend on a meal (₹) <input name="budget" type="number" min="1" value="500"></label>
+    <span>Tick anything you are allergic to</span>
     <div id="allergens"></div>
     <label class="consent"><input type="checkbox" name="accept_terms" required> <span>I am 18 or older and accept the <a href="legal.html#terms" target="_blank">terms</a>. I agree that my details, including allergies and chat messages, are processed as the <a href="legal.html#privacy" target="_blank">privacy policy</a> says, including by an AI provider.</span></label>
   </fieldset>
@@ -186,6 +203,7 @@ $("toggle").onclick = () => {
   $("signup").disabled = !signingUp;
   $("auth").querySelector(".primary").textContent = signingUp ? "Sign up" : "Log in";
   $("toggle").textContent = signingUp ? "I have an account" : "Create an account";
+  $("authtitle").textContent = signingUp ? "Create your account" : "Log in";
 };
 $("auth").onsubmit = async (e) => {
   e.preventDefault();
@@ -227,6 +245,11 @@ async function refreshCart() {
   $("cart").replaceChildren(el("strong", c.restaurant.name), table, el("div", `About ${c.eta_minutes} min`));
 }
 
+const doing = {
+  search_restaurants: "Looking for food", get_menu: "Reading the menu", add_to_cart: "Updating your cart",
+  view_cart: "Checking your cart", preview_order: "Preparing your bill", place_order: "Placing your order",
+  track_order: "Checking your order", cancel_order: "Cancelling your order",
+};
 const label = (s) => s[0] + s.slice(1).toLowerCase().replaceAll("_", " ");
 
 async function track(id) {
@@ -268,11 +291,11 @@ $("send").onsubmit = async (e) => {
       } else if (ev.type === "tool_call") {
         bubble = null;
         trace = el("details");
-        trace.append(el("summary", `${ev.name}…`), el("pre", JSON.stringify(ev.args, null, 2)));
+        trace.append(el("summary", `${doing[ev.name] ?? ev.name}…`), el("pre", JSON.stringify(ev.args, null, 2)));
         $("log").append(trace);
         trace.scrollIntoView({ block: "end" });
       } else if (ev.type === "tool_result") {
-        trace.firstChild.textContent = `${ev.ok ? "✓" : "✗"} ${ev.name}${ev.ok ? "" : ": " + ev.result}`;
+        trace.firstChild.textContent = `${ev.ok ? "✓" : "✗"} ${doing[ev.name] ?? ev.name}${ev.ok ? "" : ": " + String(ev.result).replace(/^[A-Z_]+: /, "")}`;
         trace.append(el("pre", typeof ev.result === "string" ? ev.result : JSON.stringify(ev.result, null, 2)));
         if (!ev.ok) return;
         if (ev.name === "preview_order") {
