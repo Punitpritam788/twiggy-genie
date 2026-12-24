@@ -1,0 +1,38 @@
+# Manual run only: Actions > Eval > Run workflow. Needs the repository secret LLM_API_KEY.
+name: Eval
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Intent numbers to run, e.g. 1 3 4 6. Leave empty for all 40."
+        default: "1 3 4 6"
+        required: false
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: twiggy
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Run the sample intents on the real model
+        run: npm run eval -- $IDS
+        env:
+          IDS: ${{ inputs.ids }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          EVAL_DELAY_MS: "20000"
+      - name: Show the results on the run page
+        run: cat EVALS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: evals, path: EVALS.md }
