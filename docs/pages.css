@@ -1,0 +1,32 @@
+/* Shared by the MCP test page and the legal page. Same world as the chat: steel counter, ink, paper tickets. */
+:root { color-scheme: light dark; --bg: light-dark(#e7ecee, #10181d); --surface: light-dark(#fff, #17232a); --ink: light-dark(#15232b, #eaf1f4); --soft: light-dark(#4a5a63, #a9bac3); --line: light-dark(#c3ced3, #2c404b); --accent: #b8420c; --accent-text: light-dark(#9e3809, #ff8a4c); --ok: light-dark(#1b6644, #6fd3a5); --bad: light-dark(#b80f2e, #ff8fa0); --ease: cubic-bezier(.22, 1, .36, 1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.625 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar strong { margin-right: auto; font: 600 1.125rem "Bricolage Grotesque", system-ui, sans-serif; color: var(--accent-text); }
+.bar a { color: var(--soft); text-decoration: none; }
+.bar a:hover { color: var(--ink); text-decoration: underline; }
+main { width: min(100% - 32px, 68rem); margin: 0 auto; padding: 48px 0 64px; }
+h1, h2, h3 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -.025em; margin: 0 0 16px; }
+h2 { font-size: 1.25rem; margin: 0 0 16px; }
+h3 { font-size: 1.0625rem; margin: 24px 0 8px; }
+p { margin: 0 0 16px; max-width: 62ch; }
+.lead { color: var(--soft); font-size: 1.125rem; margin-bottom: 32px; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 8px 12px; }
+button { cursor: pointer; transition: border-color .15s var(--ease), transform .15s var(--ease); }
+button:hover:not(:disabled) { border-color: var(--soft); }
+button:active:not(:disabled) { transform: scale(.98); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+textarea, pre, code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+textarea, pre { width: 100%; font-size: .8125rem; line-height: 1.7; }
+pre { margin: 0; padding: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 28rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 24px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.row label { display: grid; gap: 4px; font-size: .875rem; color: var(--soft); }
+.row label select { color: var(--ink); font-size: 1rem; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:active:not(:disabled) { transform: none; } }

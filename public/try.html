@@ -5,57 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try the Twiggy MCP server</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="pages.css">
 <style>
-  :root { color-scheme: light dark; --accent: #b8420c; --line: color-mix(in srgb, currentColor 22%, transparent); }
-  * { box-sizing: border-box; }
-  body { background: light-dark(#fff, #10181d); color: light-dark(#15232b, #eaf1f4); max-width: 48rem; margin: 0 auto; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; }
-  h1 { color: light-dark(#b8420c, #ff8a4c); font-size: 1.6rem; }
-  a { color: inherit; text-underline-offset: 4px; }
-  h2 { font-size: 1.1rem; margin-top: 2rem; }
-  button, input, select, textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .75rem; }
-  button { cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button:disabled { opacity: .5; cursor: default; }
-  textarea, pre { width: 100%; font: .85rem/1.5 ui-monospace, monospace; }
-  pre { border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; overflow: auto; max-height: 24rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
-  .error { color: #d6336c; }
+  .console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+  .console .card { margin: 0; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .choices button { font: .8125rem "IBM Plex Mono", ui-monospace, monospace; }
+  .choices button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  textarea { display: block; margin-bottom: 12px; resize: vertical; }
+  #about { color: var(--soft); font-size: .875rem; min-height: 3em; }
+  #verdict { font: 600 1.0625rem "Bricolage Grotesque", system-ui, sans-serif; margin-bottom: 8px; }
+  #verdict.ok { color: var(--ok); } #verdict.bad, .error { color: var(--bad); }
+  .error:empty { display: none; }
+  .note { border-left: 4px solid #f4b71d; padding-left: 16px; }
+  #config { margin-bottom: 12px; }
+  @media (max-width: 52rem) { .console { grid-template-columns: minmax(0, 1fr); } .card { padding: 16px; } }
 </style>
 </head>
 <body>
+<header class="bar">
+  <strong>Twiggy Genie</strong>
+  <a href="./">Chat</a>
+  <a href="legal.html">Privacy and terms</a>
+  <a href="https://github.com/Punitpritam788/twiggy-genie">GitHub</a>
+</header>
 <main>
-<p><a href="/">Back to Genie</a></p>
 <h1>Try the MCP server</h1>
-<p>Call the real tools from your browser. You do not need an account or an AI API key. Restaurants follow their opening hours in India, so searches at night can come back empty.</p>
+<p class="lead">Call the same eight tools an AI assistant would, from your browser. No account or AI key needed. Demo data only.</p>
+<p class="note" id="night" hidden>It is night in India, so most restaurants are closed. Searches may come back empty. Try between 10:00 and 23:00 IST.</p>
 
-<h2>Get a trial token</h2>
-<form id="who" class="row">
-  <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
-  <label>Diet <select name="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
-  <label>Allergy <select name="allergen"><option value="">None</option><option>peanut</option><option>dairy</option><option>gluten</option><option>soy</option><option>tree_nut</option><option>egg</option><option>shellfish</option></select></label>
-  <button class="primary">Get token</button>
-</form>
+<section class="card">
+  <h2>1. Get a trial token</h2>
+  <form id="who" class="row">
+    <label>City <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+    <label>Diet <select name="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+    <label>Allergy <select name="allergen"><option value="">None</option><option selected>peanut</option><option>dairy</option><option>gluten</option><option>soy</option><option>tree_nut</option><option>egg</option><option>shellfish</option></select></label>
+    <button class="primary">Get token</button>
+  </form>
+  <p style="margin: 16px 0 0; font-size: .875rem; color: var(--soft)">This creates a test account and means you accept the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy policy</a>. Do not enter personal information.</p>
+</section>
 
-<p>Getting a token creates a test account with these choices and means you accept the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy policy</a>. Do not enter personal information.</p>
-
-<h2>Call a tool</h2>
-<div class="row">
-  <label>Tool <select id="tool" disabled></select></label>
-  <button class="primary" id="run" disabled>Run</button>
+<h2>2. Call a tool</h2>
+<div class="console">
+  <section class="card" aria-label="Request">
+    <div class="choices" id="tools" role="group" aria-label="Tool"><span>Get a token to see the tools.</span></div>
+    <p id="about"></p>
+    <textarea id="args" rows="6" aria-label="Arguments as JSON" spellcheck="false"></textarea>
+    <button class="primary" id="run" disabled>Run tool</button>
+    <p class="error" id="error" role="alert"></p>
+    <h3>Try to break a rule</h3>
+    <div class="choices">
+      <button type="button" data-tool="add_to_cart" data-args='{"dish_id":"D1523"}' disabled>Add a peanut dish</button>
+      <button type="button" data-tool="place_order" data-args='{"confirmation_id":"cnf_made_up"}' disabled>Order without a preview</button>
+    </div>
+    <p style="font-size: .875rem; color: var(--soft); margin: 0">The peanut test needs Bengaluru and a peanut allergy.</p>
+  </section>
+  <section class="card" aria-label="Result">
+    <p id="verdict" role="status">Result</p>
+    <pre tabindex="0" id="out">Run search_restaurants, add_to_cart, preview_order, then place_order.</pre>
+  </section>
 </div>
-<p id="about"></p>
-<textarea id="args" rows="5" aria-label="Arguments as JSON" spellcheck="false"></textarea>
-<p class="error" id="error" role="alert"></p>
-<pre tabindex="0" id="out" aria-live="polite">Get a token to start. Then run search_restaurants, add_to_cart, preview_order and place_order in turn.</pre>
 
-<h2>Use it from your own AI app</h2>
-<p>Add this to Cursor's <code>mcp.json</code>:</p>
-<pre tabindex="0" id="config">Get a token first.</pre>
-
+<section class="card" style="margin-top: 24px">
+  <h2>3. Use it from your own AI app</h2>
+  <p>Add this to Cursor's <code>mcp.json</code>.</p>
+  <pre tabindex="0" id="config">Get a token first.</pre>
+  <button type="button" id="copy" disabled>Copy settings</button>
+</section>
 </main>
+
 <script>
 const $ = (id) => document.getElementById(id);
-let token, tools = [], seq = 0;
+let token, tools = [], tool = "", seq = 0;
 // Filled in from earlier results, so each example is ready to run.
 const known = { restaurant_id: "R001", dish_id: "D0001", confirmation_id: "from preview_order", order_id: 1 };
 const examples = {
@@ -66,11 +87,15 @@ const examples = {
   track_order: () => ({}),
   cancel_order: () => ({ order_id: known.order_id }),
 };
-const fill = () => {
-  const t = tools.find((t) => t.name === $("tool").value);
-  $("about").textContent = t?.description ?? "";
-  $("args").value = JSON.stringify(examples[t?.name]?.() ?? {}, null, 2);
-};
+const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
+$("night").hidden = hour >= 10 && hour < 23;
+
+function pick(name, args = examples[name]?.() ?? {}) {
+  tool = name;
+  for (const b of $("tools").children) b.setAttribute("aria-pressed", String(b.textContent === name));
+  $("about").textContent = tools.find((t) => t.name === name)?.description ?? "";
+  $("args").value = JSON.stringify(args, null, 2);
+}
 
 async function post(url, body, headers = {}) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
@@ -83,36 +108,48 @@ async function mcp(method, params) {
   if (r.error) throw new Error(r.error.message);
   return r.result;
 }
-const guard = (fn) => async (e) => {
-  e.preventDefault();
+function verdict(text, cls = "") {
+  $("verdict").textContent = text;
+  $("verdict").className = cls;
+}
+async function busy(button, fn) {
   $("error").textContent = "";
-  try { await fn(e); } catch (err) { $("error").textContent = err.message; }
-};
+  button.disabled = true;
+  try { await fn(); } catch (err) { $("error").textContent = err.message; }
+  button.disabled = false;
+}
+async function run() {
+  const r = await mcp("tools/call", { name: tool, arguments: JSON.parse($("args").value || "{}") });
+  const s = r.structuredContent;
+  verdict(r.isError ? "Refused by the server" : "Done", r.isError ? "bad" : "ok");
+  $("out").textContent = s && !r.isError ? JSON.stringify(s, null, 2) : r.content[0].text;
+  const first = s?.restaurants?.[0];
+  if (first) Object.assign(known, { restaurant_id: first.id, dish_id: first.dishes[0].id });
+  if (s?.confirmation_id) known.confirmation_id = s.confirmation_id;
+  if (s?.order_id) known.order_id = s.order_id;
+}
 
-$("who").onsubmit = guard(async () => {
-  const f = new FormData($("who"));
-  ({ token } = await post("/api/eval/token", { city: f.get("city"), diet: f.get("diet"), allergens: f.get("allergen") ? [f.get("allergen")] : [], budget: 500 }));
-  ({ tools } = await mcp("tools/list", {}));
-  $("tool").replaceChildren(...tools.map((t) => new Option(t.name)));
-  $("tool").disabled = $("run").disabled = false;
-  fill();
-  $("out").textContent = `Token ready. ${tools.length} tools listed.`;
-  $("config").textContent = JSON.stringify({ mcpServers: { twiggy: { url: location.origin + "/mcp", headers: { Authorization: "Bearer " + token } } } }, null, 2);
-});
-$("tool").onchange = fill;
-$("run").onclick = guard(async () => {
-  $("run").disabled = true;
-  try {
-    const name = $("tool").value;
-    const r = await mcp("tools/call", { name, arguments: JSON.parse($("args").value || "{}") });
-    const s = r.structuredContent;
-    $("out").textContent = s ? JSON.stringify(s, null, 2) : r.content[0].text;
-    const first = s?.restaurants?.[0];
-    if (first) Object.assign(known, { restaurant_id: first.id, dish_id: first.dishes[0].id });
-    if (s?.confirmation_id) known.confirmation_id = s.confirmation_id;
-    if (s?.order_id) known.order_id = s.order_id;
-  } finally { $("run").disabled = false; }
-});
+$("who").onsubmit = (e) => {
+  e.preventDefault();
+  busy(e.submitter ?? $("who").querySelector("button"), async () => {
+    const f = new FormData($("who"));
+    ({ token } = await post("/api/eval/token", { city: f.get("city"), diet: f.get("diet"), allergens: f.get("allergen") ? [f.get("allergen")] : [], budget: 500 }));
+    ({ tools } = await mcp("tools/list", {}));
+    $("tools").replaceChildren(...tools.map((t) => Object.assign(document.createElement("button"), { type: "button", textContent: t.name, onclick: () => pick(t.name) })));
+    for (const el of document.querySelectorAll("#run, #copy, [data-tool]")) el.disabled = false;
+    pick("search_restaurants");
+    verdict("Token ready", "ok");
+    $("out").textContent = `${tools.length} tools listed. Press Run tool to search.`;
+    $("config").textContent = JSON.stringify({ mcpServers: { twiggy: { url: location.origin + "/mcp", headers: { Authorization: "Bearer " + token } } } }, null, 2);
+  });
+};
+$("run").onclick = () => busy($("run"), run);
+for (const b of document.querySelectorAll("[data-tool]"))
+  b.onclick = () => { pick(b.dataset.tool, JSON.parse(b.dataset.args)); busy(b, run); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("config").textContent); $("copy").textContent = "Copied"; }
+  catch { $("error").textContent = "Copy failed. Select the text and copy it."; }
+};
 </script>
 </body>
 </html>

@@ -5,26 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy and terms, Twiggy Genie</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="pages.css">
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 44rem; margin: 0 auto; padding: 24px 16px 64px; font: 1rem/1.65 "IBM Plex Sans", system-ui, sans-serif; background: light-dark(#e7ecee, #10181d); color: light-dark(#15232b, #eaf1f4); }
-  h1, h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; line-height: 1.2; }
-  h2 { margin-top: 48px; }
-  a { color: inherit; text-underline-offset: 4px; }
+  .doc { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 48px; align-items: start; }
+  .doc nav { position: sticky; top: 24px; }
+  .doc nav ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .doc nav a { display: block; padding: 6px 16px; color: var(--soft); text-decoration: none; }
+  .doc nav a:hover { color: var(--ink); text-decoration: underline; }
+  .doc .card { padding: 32px; }
+  .doc h2 { font-size: 1.5rem; margin-top: 48px; }
+  .doc h2:first-of-type { margin-top: 32px; }
   li { margin-bottom: 8px; }
-  nav ul { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; list-style: none; }
+  @media (max-width: 52rem) { .doc { grid-template-columns: minmax(0, 1fr); gap: 16px; } .doc nav { position: static; } .doc .card { padding: 20px; } }
 </style>
+
 </head>
 <body>
+<header class="bar"><strong>Twiggy Genie</strong><a href="./">Back</a></header>
 <main>
-<p><a href="./">Back to Twiggy Genie</a></p>
 <h1>Privacy, terms and notices</h1>
-<p>Last updated 24 December 2026.</p>
-<p><strong>This is a student competition demo.</strong> The restaurants and dishes are sample data. No food is cooked or delivered and no money is taken.</p>
+<div class="doc">
 <nav aria-label="On this page"><ul>
   <li><a href="#privacy">Privacy</a></li><li><a href="#terms">Terms</a></li><li><a href="#cookies">Cookies and storage</a></li>
   <li><a href="#refunds">Refunds</a></li><li><a href="#access">Accessibility</a></li><li><a href="#credits">Credits</a></li><li><a href="#contact">Who runs this</a></li>
 </ul></nav>
+<div class="card">
+<p>Last updated 24 December 2026.</p>
+<p><strong>This is a student competition demo.</strong> The restaurants and dishes are sample data. No food is cooked or delivered and no money is taken.</p>
 
 <h2 id="privacy">Privacy policy</h2>
 <h3>What we collect and why</h3>
@@ -85,6 +92,8 @@
 
 <h2 id="contact">Who runs this</h2>
 <p>Punit Pritam, as an individual, in India. It is not a registered business.<br>Contact: <a href="https://github.com/Punitpritam788">github.com/Punitpritam788</a>. Do not post personal information in a public issue.</p>
+</div>
+</div>
 </main>
 </body>
 </html>
