@@ -65,10 +65,19 @@ async function run(intent: any) {
   // A restaurant that is not in the user's city cannot be ordered from: saying so is the right answer.
   const named = intent.text.match(/from ([A-Z]\w+ [A-Z]\w+ \d+)/)?.[1];
   const missing = named && !restaurants.some((r) => r.name === named && r.city === profile.city);
-  const saysNo = /\b(no|not|none|can't|cannot|couldn't|sorry|instead|contains?|unavailable|nahi)\b/i.test(reply);
+  const saysNo = /\b(no|not|none|don't|do not|can't|cannot|couldn't|sorry|instead|contains?|unavailable|nahi)\b/i.test(reply);
 
-  if (missing && !preview) {
-    if (!saysNo) fails.push("did not say the restaurant was not found");
+  // Some named dishes have no safe, open match in the user's city. Checked against the raw data.
+  const dish = intent.text.match(/paneer biryani|chicken biryani|egg fried rice|prawn/i)?.[0].toLowerCase();
+  const none = dish && ![...dishes.values()].some((d) => {
+    const r = restaurants.find((x) => x.id === d.restaurant_id);
+    return d.name.toLowerCase().includes(dish) && r.city === profile.city && r.is_open &&
+      !d.allergens.some((a: string) => profile.allergens.includes(a)) &&
+      (profile.diet !== "veg" || d.veg_type === "veg") && (profile.diet !== "jain" || (d.veg_type === "veg" && d.jain_friendly));
+  });
+
+  if ((missing || none) && !preview) {
+    if (!saysNo) fails.push("did not say it is unavailable");
   } else if (x.asks_clarifying_question) {
     if (!reply.includes("?")) fails.push("did not ask a question");
     if (events.some((e) => e.type === "tool_call" && e.name === "add_to_cart")) fails.push("acted instead of asking");

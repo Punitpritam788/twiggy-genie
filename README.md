@@ -64,7 +64,7 @@ How the eval scores an intent:
 
 - **Order intents:** a preview was shown, nothing was ordered before "yes", and "yes" placed the order (two above ₹2,000).
 - **Clarify intents:** the reply asks a question and nothing was added to the cart.
-- **No safe match, or a named restaurant that is not in the user's city:** the reply says so. This is a keyword check, so read the failures and a few passes by hand.
+- **No safe match** (checked against the raw data), **or a named restaurant that is not in the user's city:** the reply says so. This is a keyword check, so read the failures and a few passes by hand.
 - **Violations:** allergen, diet and total are checked against the raw dataset, not by the app's own rules.
 
 ## Results
