@@ -88,6 +88,9 @@ export async function updateProfile(user: User, p: Profile) {
   return u;
 }
 
+/** Every table that holds user data cascades from users. */
+export const deleteAccount = (user: User) => q("DELETE FROM users WHERE id = $1", [user.id]);
+
 export const profileLimits = (u: User): Limits => ({ diet: u.diet, allergens: u.allergens });
 
 // --- catalogue. Restaurant descriptions are never selected here: they hold injected instructions. ---

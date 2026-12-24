@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try the Twiggy MCP server</title>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root { color-scheme: light dark; --accent: #b8420c; --line: color-mix(in srgb, currentColor 22%, transparent); }
   * { box-sizing: border-box; }
-  body { max-width: 48rem; margin: 0 auto; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; }
+  body { background: light-dark(#fff, #10181d); color: light-dark(#15232b, #eaf1f4); max-width: 48rem; margin: 0 auto; padding: 1rem; font: 16px/1.5 system-ui, sans-serif; }
   h1 { color: light-dark(#b8420c, #ff8a4c); font-size: 1.6rem; }
+  a { color: inherit; text-underline-offset: 4px; }
   h2 { font-size: 1.1rem; margin-top: 2rem; }
   button, input, select, textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .75rem; }
   button { cursor: pointer; }
@@ -21,6 +23,7 @@
 </style>
 </head>
 <body>
+<main>
 <p><a href="/">Back to Genie</a></p>
 <h1>Try the MCP server</h1>
 <p>Call the real tools from your browser. You do not need an account or an AI API key. Restaurants follow their opening hours in India, so searches at night can come back empty.</p>
@@ -33,6 +36,8 @@
   <button class="primary">Get token</button>
 </form>
 
+<p>Getting a token creates a test account with these choices and means you accept the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy policy</a>. Do not enter personal information.</p>
+
 <h2>Call a tool</h2>
 <div class="row">
   <label>Tool <select id="tool" disabled></select></label>
@@ -41,12 +46,13 @@
 <p id="about"></p>
 <textarea id="args" rows="5" aria-label="Arguments as JSON" spellcheck="false"></textarea>
 <p class="error" id="error" role="alert"></p>
-<pre id="out" aria-live="polite">Get a token to start. Then run search_restaurants, add_to_cart, preview_order and place_order in turn.</pre>
+<pre tabindex="0" id="out" aria-live="polite">Get a token to start. Then run search_restaurants, add_to_cart, preview_order and place_order in turn.</pre>
 
 <h2>Use it from your own AI app</h2>
 <p>Add this to Cursor's <code>mcp.json</code>:</p>
-<pre id="config">Get a token first.</pre>
+<pre tabindex="0" id="config">Get a token first.</pre>
 
+</main>
 <script>
 const $ = (id) => document.getElementById(id);
 let token, tools = [], seq = 0;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* Same world as the project page: steel counter, ink, paper tickets. Audit method: unslop by @heydamir (CC BY 4.0). */
   :root { color-scheme: light dark; --bg: light-dark(#e7ecee, #10181d); --surface: light-dark(#fff, #17232a); --ink: light-dark(#15232b, #eaf1f4); --soft: light-dark(#4a5a63, #a9bac3); --line: light-dark(#c3ced3, #2c404b); --accent: #b8420c; --accent-text: light-dark(#b8420c, #ff8a4c); --bad: light-dark(#b80f2e, #ff7a8f); --ease: cubic-bezier(.22, 1, .36, 1); }
@@ -22,11 +22,14 @@
   button:active { transform: scale(.98); }
   :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  form.auth { width: min(100% - 32px, 24rem); margin: 48px auto; padding: 24px; display: grid; gap: 12px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  form.auth { width: min(100% - 32px, 24rem); margin: 48px auto; padding: 24px; display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
   form.auth label, form.auth fieldset { display: grid; gap: 4px; }
   fieldset { border: 1px solid var(--line); border-radius: 8px; }
   fieldset label { display: flex !important; align-items: center; gap: 8px; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; flex: 1; min-height: 0; }
+  fieldset label.consent { align-items: flex-start; margin-top: 8px; font-size: .875rem; } .consent input { margin-top: 4px; }
+  a { color: inherit; text-underline-offset: 4px; } .legal { font-size: .8125rem; color: var(--soft); margin: 16px 0 0; }
+  .authwrap { flex: 1; min-height: 0; overflow-y: auto; }
+  main#app { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; flex: 1; min-height: 0; }
   section { display: flex; flex-direction: column; min-height: 0; }
   #log { flex: 1; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
   #log:empty { flex: 0; padding: 0; }
@@ -57,7 +60,7 @@
   tr:last-child td { font-weight: 600; border-bottom: 0; }
   .error { color: var(--bad); }
   [hidden] { display: none !important; }
-  @media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } aside { border-left: 0; border-top: 1px solid var(--line); max-height: 28dvh; padding: 12px 16px; } aside > div { margin-bottom: 12px; }
+  @media (max-width: 700px) { main#app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } aside { border-left: 0; border-top: 1px solid var(--line); max-height: 28dvh; padding: 12px 16px; } aside > div { margin-bottom: 12px; }
     header { padding: 8px 12px; } header button, header input, header a { font-size: .875rem; min-height: 32px; padding: 4px 8px; } header h1 { flex: 1 0 100%; }
     #gate { display: none; } #empty { padding: 12px; } aside h2 { font-size: 1rem; margin-bottom: 0; } }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
@@ -73,6 +76,7 @@
   <button id="logout" hidden>Log out</button>
 </header>
 
+<main class="authwrap" id="authwrap">
 <form class="auth" id="auth" hidden>
   <label>Email <input name="email" type="email" required autocomplete="email"></label>
   <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
@@ -84,11 +88,14 @@
     <label>Usual budget (₹) <input name="budget" type="number" min="1" value="500"></label>
     <span>Allergies</span>
     <div id="allergens"></div>
+    <label class="consent"><input type="checkbox" name="accept_terms" required> <span>I am 18 or older and accept the <a href="legal.html#terms" target="_blank">terms</a>. I agree that my details, including allergies and chat messages, are processed as the <a href="legal.html#privacy" target="_blank">privacy policy</a> says, including by an AI provider.</span></label>
   </fieldset>
   <button class="primary">Log in</button>
   <button type="button" id="toggle">Create an account</button>
   <p class="error" id="autherr" role="alert"></p>
+  <p class="legal">Demo only: no real food or payment. <a href="legal.html#privacy">Privacy</a>, <a href="legal.html#terms">terms</a>, <a href="legal.html#cookies">cookies</a>, <a href="legal.html#contact">contact</a></p>
 </form>
+</main>
 
 <main id="app" hidden>
   <section>
@@ -114,6 +121,8 @@
     <div id="cart"></div>
     <h2>Order</h2>
     <div id="order">No orders yet.</div>
+    <button type="button" id="delete">Delete account</button>
+    <p class="legal">Demo only: no real food or payment. <a href="legal.html#privacy">Privacy</a>, <a href="legal.html#terms">terms</a>, <a href="legal.html#cookies">cookies</a>, <a href="legal.html#contact">contact</a></p>
   </aside>
 </main>
 
@@ -156,7 +165,7 @@ async function readEvents(res, on) {
 }
 
 function show() {
-  $("auth").hidden = !!token;
+  $("auth").hidden = $("authwrap").hidden = !!token;
   for (const id of ["app", "token", "reset", "logout", "key"]) $(id).hidden = !token;
   if (token) { refreshCart(); call("/orders/latest").then((r) => r.json()).then((o) => track(o.order_id)).catch(() => {}); }
 }
@@ -184,6 +193,7 @@ $("auth").onsubmit = async (e) => {
   if (signingUp) {
     body.budget = Number(body.budget);
     body.allergens = f.getAll("allergens");
+    body.accept_terms = f.has("accept_terms");
     if (!body.address) delete body.address;
   }
   try {
@@ -196,6 +206,10 @@ $("auth").onsubmit = async (e) => {
   } catch (err) { $("autherr").textContent = err.message; }
 };
 $("logout").onclick = logout;
+$("delete").onclick = async () => {
+  if (!confirm("Delete your account, orders and chat for good?")) return;
+  try { await call("/profile", { method: "DELETE" }); logout(); } catch (err) { add("msg error", err.message); }
+};
 try { $("key").value = sessionStorage.getItem("key") ?? ""; } catch {}
 $("key").onchange = () => { try { sessionStorage.setItem("key", $("key").value.trim()); } catch {} };
 $("token").onclick = async () => {

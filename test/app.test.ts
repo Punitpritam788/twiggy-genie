@@ -197,3 +197,16 @@ test("a visitor's own API key is used for their chat only", async () => {
   assert.equal(await send({ "X-LLM-Key": "visitor-key" }), "Bearer visitor-key");
   assert.equal(await send({}), "Bearer test");
 });
+
+test("sign-up needs consent, and deleting the account removes the data", async () => {
+  const body = { email: "c@example.test", password: "password123", city: "Pune", diet: "veg", allergens: [] };
+  const post = (b: object) => fetch(base + "/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+  assert.equal((await post(body)).status, 400);
+  const { token } = (await (await post({ ...body, accept_terms: true })).json()) as { token: string };
+  const user = (await api.userForToken(token))!;
+  await chat(user, "hello", () => {});
+  const res = await fetch(base + "/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(res.status, 204);
+  assert.equal(await api.userForToken(token), null);
+  assert.equal((await q("SELECT count(*)::int n FROM chats WHERE user_id = $1", [user.id]))[0].n, 0);
+});

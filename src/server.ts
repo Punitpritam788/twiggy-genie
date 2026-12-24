@@ -50,7 +50,7 @@ async function auth(req: Request, res: Response, next: NextFunction) {
 }
 
 app.post("/api/signup", limit("auth", 20), async (req, res) => {
-  const { email, password, ...p } = credentials.merge(profile).parse(req.body);
+  const { email, password, accept_terms: _, ...p } = credentials.merge(profile).extend({ accept_terms: z.literal(true) }).parse(req.body);
   res.json({ token: await api.createUser(email, password, p) });
 });
 app.post("/api/login", limit("auth", 20), async (req, res) => {
@@ -82,6 +82,10 @@ const u = (res: Response) => res.locals.user as api.User;
 const lim = (res: Response) => api.profileLimits(u(res));
 
 r.get("/profile", (_req, res) => void res.json(u(res)));
+r.delete("/profile", async (_req, res) => {
+  await api.deleteAccount(u(res));
+  res.status(204).end();
+});
 r.put("/profile", async (req, res) => void res.json(await api.updateProfile(u(res), profile.parse(req.body))));
 r.get("/restaurants", async (req, res) => {
   const n = z.coerce.number().optional();

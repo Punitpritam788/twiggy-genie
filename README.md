@@ -75,6 +75,10 @@ Run `npm run eval` and paste the table from `EVALS.md` here.
 
 Streaming replies with a tool trace, live order tracking (SSE), past orders in Genie's context, voice input and output (Chrome or Edge), Hinglish.
 
+## Privacy and terms
+
+See `public/legal.html` (the same text is in `docs/`). Sign-up needs consent, and users can delete their account. If you run your own copy, change the operator and contact details.
+
 ## Deploy
 
 On Render: New, Blueprint, pick this repository, and paste your `LLM_API_KEY` when asked. `render.yaml` creates the app and the database. The free app sleeps when idle, so the first visit is slow, and Render's free database expires after 30 days.

@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie</title>
-<meta name="description" content="Order food from any AI assistant over MCP, with diet, allergy and confirmation rules enforced in code.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="description" content="A demo of food ordering through AI assistants over MCP, with diet, allergy and confirmation checks in code.">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* Spacing on a 4px grid, two heading weights, one radius for controls. Audit method: unslop by @heydamir (CC BY 4.0). */
   :root { --steel: #e7ecee; --paper: #fff; --ink: #15232b; --soft: #4a5a63; --chili: #b80f2e; --leaf: #1b6644; --haldi: #f4b71d; --line: #c3ced3; --radius: 8px; --display: "Bricolage Grotesque", system-ui, sans-serif; --ease: cubic-bezier(.22, 1, .36, 1); }
@@ -106,15 +104,16 @@
 
   <div class="hero">
     <div>
-      <h1>Order dinner from any AI assistant</h1>
-      <p class="lead">A food ordering backend, an MCP server and a chat agent. Diet, allergy and confirmation rules are checked in code, so a confused or tricked model cannot skip them.</p>
+      <h1>Order dinner through an AI assistant</h1>
+      <p class="lead">A food ordering backend, an MCP server and a chat agent. Diet, allergy and confirmation rules are checked in code, not left to the model.</p>
+      <p><strong>A demo with sample data.</strong> No real food or payment. Do not rely on it for allergy safety.</p>
       <div class="actions">
         <a class="btn solid" href="https://github.com/Punitpritam788/twiggy-genie">View the code</a>
         <a class="btn" href="#run">Run it yourself</a>
       </div>
     </div>
 
-    <div class="ticket" aria-label="Example order">
+    <div class="ticket" role="group" aria-label="Example order">
       <p class="said">“Something spicy under ₹300, no peanuts. I'm vegetarian.”</p>
       <hr>
       <p class="blocked"><s>Vada Pav (Special) ₹114</s><br>Refused: contains peanut</p>
@@ -155,7 +154,7 @@
     <div class="ways">
       <div>
         <h3>Your own assistant</h3>
-        <p>Claude Desktop, Cursor or MCP Inspector connects to <code>/mcp</code> with a personal token. An outside assistant can preview and order by itself, so asking you first is up to that app.</p>
+        <p>Claude Desktop, Cursor or MCP Inspector can connect to <code>/mcp</code> with a personal token. An outside assistant can preview and order by itself, so asking you first is up to that app.</p>
       </div>
       <div>
         <h3>Genie, the web chat</h3>
@@ -186,7 +185,7 @@
   <section class="wrap" id="run">
     <h2>Run it</h2>
     <p>You need Node 22.18 or newer, Docker or your own Postgres, and a model with tool calling: a hosted API or a local one through Ollama.</p>
-<pre><code>git clone https://github.com/Punitpritam788/twiggy-genie
+<pre tabindex="0"><code>git clone https://github.com/Punitpritam788/twiggy-genie
 cd twiggy-genie
 npm ci
 docker compose up -d db
@@ -196,7 +195,7 @@ npm start               # http://localhost:3000</code></pre>
   </section>
 </main>
 
-<footer><div class="wrap">Built by Punit Pritam for the India AI Open. Twiggy is the fictional app in the competition brief.</div></footer>
+<footer><div class="wrap">Built by Punit Pritam for the India AI Open. Twiggy is the fictional app in the competition brief, not affiliated with any real food delivery service.<br><a href="legal.html#privacy">Privacy</a>, <a href="legal.html#terms">terms</a>, <a href="legal.html#cookies">cookies</a>, <a href="legal.html#refunds">refunds</a>, <a href="legal.html#access">accessibility</a>, <a href="legal.html#contact">contact</a></div></footer>
 
 <script>
   const $ = (id) => document.getElementById(id);
