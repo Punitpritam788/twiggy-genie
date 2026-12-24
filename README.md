@@ -1,8 +1,30 @@
 # Twiggy Genie
 
+[![Tests](https://github.com/Punitpritam788/twiggy-genie/actions/workflows/test.yml/badge.svg)](https://github.com/Punitpritam788/twiggy-genie/actions/workflows/test.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-b8420c)](https://twiggy-genie-63qo.onrender.com)
+[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-15232b)](https://twiggy-genie-63qo.onrender.com/try.html)
+[![Eval](https://img.shields.io/badge/eval-39%2F40%20passed-1b6644)](EVALS.md)
+![Node](https://img.shields.io/badge/node-22.18%2B-417e38)
+
 Order food from any MCP-capable assistant, or from Twiggy's own chat. One Node app holds the Commerce API, the MCP server and the Genie web agent.
 
 Live: https://twiggy-genie-63qo.onrender.com (MCP endpoint `https://twiggy-genie-63qo.onrender.com/mcp`, try the tools at [https://twiggy-genie-63qo.onrender.com/try.html](https://twiggy-genie-63qo.onrender.com/try.html)). The free host sleeps when idle, so the first visit can take a minute.
+
+## Demo
+
+The MCP test page running a whole order, then refusing a dish with peanuts. It calls the real tools, recorded on a local copy with the clock set to lunch time. [Try it yourself](https://twiggy-genie-63qo.onrender.com/try.html).
+
+![Finding food, adding it to the cart, checking the bill, placing the order, and a peanut dish being refused](docs/demo.gif)
+
+## Screenshots
+
+Sign-in:
+
+![Sign-in screen with a three step explanation: ask, check, say yes](docs/signin.png)
+
+Chat. The replies in this picture come from a stand-in model used for testing; the cart, bill and order are real app behaviour.
+
+![Chat screen with an order preview, the cart and the order status](docs/screenshot.png)
 
 ## Run it
 
