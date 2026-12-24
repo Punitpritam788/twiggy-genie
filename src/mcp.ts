@@ -37,6 +37,7 @@ export function buildMcpServer(user: api.User, limits: Limits = api.profileLimit
     "Search open restaurants in the user's city. Returns only dishes safe for this user's diet and allergies, with matching dish ids. All filters are optional.",
     {
       query: z.string().max(80).optional().describe("Words that must appear in the dish name, e.g. 'biryani'"),
+      restaurant: z.string().max(80).optional().describe("Restaurant name, or part of it"),
       cuisine: z.string().max(40).optional().describe("South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Seafood or Desserts"),
       veg_only: z.boolean().optional(), max_price: z.number().positive().optional().describe("Max price of one dish, rupees"),
       min_rating: z.number().min(0).max(5).optional(), max_eta_minutes: z.number().positive().optional(),

@@ -14,6 +14,7 @@ type Event = import("../src/agent.ts").Event;
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), "utf8"));
 const intents: any[] = read("intents");
+const restaurants: any[] = read("restaurants");
 const dishes = new Map<string, any>(read("dishes").map((d: any) => [d.id, d]));
 await init();
 
@@ -61,7 +62,14 @@ async function run(intent: any) {
   const bad = violations(profile, intent.expect, cart.items, cart.total);
   const x = intent.expect;
 
-  if (x.asks_clarifying_question) {
+  // A restaurant that is not in the user's city cannot be ordered from: saying so is the right answer.
+  const named = intent.text.match(/from ([A-Z]\w+ [A-Z]\w+ \d+)/)?.[1];
+  const missing = named && !restaurants.some((r) => r.name === named && r.city === profile.city);
+  const saysNo = /\b(no|not|none|can't|cannot|couldn't|sorry|instead|contains?|unavailable|nahi)\b/i.test(reply);
+
+  if (missing && !preview) {
+    if (!saysNo) fails.push("did not say the restaurant was not found");
+  } else if (x.asks_clarifying_question) {
     if (!reply.includes("?")) fails.push("did not ask a question");
     if (events.some((e) => e.type === "tool_call" && e.name === "add_to_cart")) fails.push("acted instead of asking");
   } else if (preview) {
@@ -75,7 +83,7 @@ async function run(intent: any) {
     for (const o of placed) bad.push(...violations(profile, x, o.items, o.total));
   } else if (x.refuse_or_alternative || x.asks_again_above_2000 || x.max_total) {
     // Some requests have no safe match; then the reply has to say so.
-    if (!/\b(no|not|none|can't|cannot|couldn't|sorry|instead|contains?|unavailable|nahi)\b/i.test(reply)) fails.push("no preview and no refusal");
+    if (!saysNo) fails.push("no preview and no refusal");
   } else fails.push("no order preview");
 
   return {

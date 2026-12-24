@@ -99,7 +99,7 @@ const R_COLS = "r.id, r.name, r.city, r.cuisine, r.rating, r.open_hours, r.is_op
 const D_COLS = "d.id, d.restaurant_id, d.name, d.veg_type, d.jain_friendly, d.spice_level, d.allergens, d.price, d.prep_minutes, d.rating";
 
 export type Search = {
-  query?: string; cuisine?: string; veg_only?: boolean; max_price?: number; min_rating?: number;
+  query?: string; restaurant?: string; cuisine?: string; veg_only?: boolean; max_price?: number; min_rating?: number;
   max_eta_minutes?: number; min_spice?: number; max_spice?: number; limit?: number;
 };
 
@@ -115,6 +115,7 @@ export async function searchRestaurants(user: User, limits: Limits, f: Search) {
   for (const d of rows) {
     if (!isOpen(d)) continue;
     if (dishProblem(d, limits)) continue;
+    if (f.restaurant && !d.r_name.toLowerCase().includes(f.restaurant.trim().toLowerCase())) continue;
     if (f.veg_only && d.veg_type !== "veg") continue;
     if (f.cuisine && d.cuisine.toLowerCase() !== f.cuisine.toLowerCase()) continue;
     if (f.min_rating && d.r_rating < f.min_rating) continue;

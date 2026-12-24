@@ -210,3 +210,11 @@ test("sign-up needs consent, and deleting the account removes the data", async (
   assert.equal(await api.userForToken(token), null);
   assert.equal((await q("SELECT count(*)::int n FROM chats WHERE user_id = $1", [user.id]))[0].n, 0);
 });
+
+test("search can look up a restaurant by name, and finds nothing for one that is not there", async () => {
+  const { token } = await newUser();
+  const call = await mcpFor(token);
+  const found = (await call("search_restaurants", { restaurant: "dosa junction 7" })).data.restaurants;
+  assert.deepEqual(found.map((r: any) => r.id), ["R007"]);
+  assert.deepEqual((await call("search_restaurants", { restaurant: "Spice House 7" })).data.restaurants, []);
+});

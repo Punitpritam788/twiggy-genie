@@ -90,7 +90,7 @@ r.put("/profile", async (req, res) => void res.json(await api.updateProfile(u(re
 r.get("/restaurants", async (req, res) => {
   const n = z.coerce.number().optional();
   const f = z.object({
-    query: z.string().max(80).optional(), cuisine: z.string().max(40).optional(),
+    query: z.string().max(80).optional(), restaurant: z.string().max(80).optional(), cuisine: z.string().max(40).optional(),
     veg_only: z.stringbool().optional(), max_price: n, min_rating: n, max_eta_minutes: n, min_spice: n, max_spice: n, limit: n,
   }).parse(req.query);
   res.json(await api.searchRestaurants(u(res), lim(res), f));
